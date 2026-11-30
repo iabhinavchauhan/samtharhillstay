@@ -107,10 +107,12 @@ function watchEnvFile() {
 
 if (!['test', 'production'].includes(process.env.NODE_ENV)) watchEnvFile();
 
+// Central CORS configuration — registered once, before all routes and auth
+// middleware, so OPTIONS preflight requests (including PATCH) succeed.
 app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  origin: (origin, callback) => callback(null, true),
+  methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept']
 }));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
