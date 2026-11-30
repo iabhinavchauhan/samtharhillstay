@@ -41,7 +41,7 @@ export default function Contact() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-28 sm:px-8 lg:px-12">
       <div className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-[40px] border border-[#e5dbc0] bg-[#faf7ef] p-10 shadow-sm">
+        <div className="rounded-[28px] sm:rounded-[40px] border border-[#e5dbc0] bg-[#faf7ef] p-6 sm:p-10 shadow-sm">
           <p className="text-xs uppercase tracking-[0.35em] text-[#9b782d] font-bold">{contactPage.kicker || 'Contact'}</p>
           <h1 className="mt-4 text-4xl font-semibold text-[#10281e]">{contactPage.title || 'Let\'s plan your homestay escape.'}</h1>
           <p className="mt-5 max-w-2xl text-base leading-8 text-[#5d645f]">{contactPage.subtitle || 'Tell us your travel dates, party size, and preferences, and we will help craft a calm mountain retreat experience.'}</p>

@@ -169,7 +169,7 @@ export default function HomestayDetails() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-28 sm:px-8 lg:px-12">
       <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
-        <section className="space-y-6 rounded-[40px] border border-[#e5dbc0] bg-white p-10 shadow-sm">
+        <section className="space-y-6 rounded-[28px] sm:rounded-[40px] border border-[#e5dbc0] bg-white p-6 sm:p-10 shadow-sm">
           <div className="space-y-4">
             <p className="text-xs uppercase tracking-[0.4em] text-[#9b782d] font-bold">{stay.location}</p>
             <h1 className="text-4xl font-semibold text-[#10281e] font-sans">{stay.name}</h1>
@@ -461,7 +461,7 @@ export default function HomestayDetails() {
         </aside>
       </div>
 
-      <div className="mt-16 rounded-[40px] border border-[#e5dbc0] bg-white p-10 shadow-sm">
+      <div className="mt-12 sm:mt-16 rounded-[28px] sm:rounded-[40px] border border-[#e5dbc0] bg-white p-6 sm:p-10 shadow-sm">
         <p className="text-xs uppercase tracking-[0.35em] text-[#9b782d] font-bold">Stay essentials</p>
         <h2 className="mt-4 text-3xl font-semibold text-[#10281e] font-sans">Room rates, meals and arrival details.</h2>
         <div className="mt-8 grid gap-6 lg:grid-cols-3">

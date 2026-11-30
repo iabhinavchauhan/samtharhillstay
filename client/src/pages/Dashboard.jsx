@@ -505,7 +505,7 @@ export default function Dashboard() {
             </div>
 
             {cart.length === 0 ? (
-              <div className="rounded-[28px] border border-dashed border-[#d8d0bf] bg-[#fffdf8] p-12 text-center space-y-4">
+              <div className="rounded-[28px] border border-dashed border-[#d8d0bf] bg-[#fffdf8] p-8 sm:p-12 text-center space-y-4">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f1ead7] text-[#94742f]">
                   <ShoppingBag className="h-8 w-8" />
                 </div>
@@ -827,7 +827,7 @@ export default function Dashboard() {
             </div>
 
             {bookings.length === 0 ? (
-              <div className="rounded-[28px] border border-dashed border-[#d8d0bf] bg-[#fffdf8] p-12 text-center space-y-4">
+              <div className="rounded-[28px] border border-dashed border-[#d8d0bf] bg-[#fffdf8] p-8 sm:p-12 text-center space-y-4">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f1ead7] text-[#94742f]">
                   <Calendar className="h-8 w-8" />
                 </div>
@@ -936,7 +936,7 @@ export default function Dashboard() {
             </div>
 
             {payments.length === 0 ? (
-              <div className="rounded-[28px] border border-dashed border-[#d8d0bf] bg-[#fffdf8] p-12 text-center space-y-3">
+              <div className="rounded-[28px] border border-dashed border-[#d8d0bf] bg-[#fffdf8] p-8 sm:p-12 text-center space-y-3">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f1ead7] text-[#94742f]">
                   <CreditCard className="h-7 w-7" />
                 </div>

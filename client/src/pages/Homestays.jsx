@@ -12,8 +12,9 @@ const cardReveal = {
 }
 
 export default function Homestays() {
-  const { homestays, discount } = useContext(ResortContext)
+  const { homestays, discount, siteData } = useContext(ResortContext)
   const [gallery, setGallery] = useState({ open: false, title: '', media: [] })
+  const headerImage = siteData?.homestaysPage?.headerImage || homestays[0]?.mainImage || homestays[0]?.image
 
   const openGallery = (stay) => {
     const media = []
@@ -25,30 +26,40 @@ export default function Homestays() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-28 sm:px-8 lg:px-12">
-      <header className="mb-12 rounded-[36px] border border-[#e5dbc0] bg-[#faf7ef] p-8 shadow-sm sm:p-10">
-        <p className="text-xs uppercase tracking-[0.38em] text-[#9b782d] font-bold">Stay collection</p>
-        <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-[-0.05em] text-[#10281e] sm:text-5xl font-sans">
-          Quiet mountain stays shaped for slow mornings and view-filled evenings.
-        </h1>
-        <p className="mt-5 max-w-2xl text-base leading-8 text-[#5d645f]">
-          Discover handcrafted hill retreats with warm hospitality, regional food, and cozy spaces built for rest.
-        </p>
-        <p className="mt-4 text-sm font-medium text-[#7a5e1c]">Children under 6 stay at half the per guest rate; ages 6 and above are charged the full rate.</p>
+    <div className="mx-auto max-w-7xl px-6 pt-6 pb-28 sm:px-8 lg:px-12">
+      <header className="mb-8 grid gap-5 rounded-[28px] border border-[#e5dbc0] bg-[#faf7ef] p-6 shadow-sm sm:p-7 md:grid-cols-2 md:items-center">
+        <div className="flex flex-col justify-center">
+          <p className="text-xs uppercase tracking-[0.34em] text-[#9b782d] font-bold">Stay collection</p>
+          <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-[-0.04em] text-[#10281e] sm:text-4xl font-sans">
+            Quiet mountain stays shaped for slow mornings.
+          </h1>
+          <p className="mt-2 max-w-2xl text-base leading-7 text-[#5d645f]">
+            Handcrafted hill retreats with warm hospitality, regional food, and cozy spaces built for rest.
+          </p>
+          <p className="mt-2 text-sm font-medium text-[#7a5e1c]">Children under 6 stay at half the per guest rate; ages 6 and above are charged the full rate.</p>
+        </div>
+        <div className="overflow-hidden rounded-[16px] border border-[#e5dbc0] bg-[#f4efdf]">
+          <HomestayImage
+            src={headerImage}
+            imageKey="stay-collection"
+            alt="Samthar hillstay collection"
+            className="h-40 w-full object-cover sm:h-48 md:h-60"
+          />
+        </div>
       </header>
 
-      <div className="mb-10 grid gap-4 md:grid-cols-3">
-        <div className="rounded-[28px] border border-[#e5dbc0] bg-[#f4efdf] p-6 shadow-sm">
-          <p className="text-xs uppercase tracking-[0.32em] text-[#9b782d] font-bold">Homes</p>
-          <p className="mt-3 text-3xl font-semibold text-[#10281e]">{homestays.length}</p>
+      <div className="mb-6 grid gap-4 md:grid-cols-3">
+        <div className="rounded-[20px] border border-[#e5dbc0] bg-[#f4efdf] p-4 shadow-sm">
+          <p className="text-[10px] uppercase tracking-[0.28em] text-[#9b782d] font-bold">Homes</p>
+          <p className="mt-2 text-2xl font-semibold text-[#10281e]">{homestays.length}</p>
         </div>
-        <div className="rounded-[28px] border border-[#e5dbc0] bg-[#f4efdf] p-6 shadow-sm">
-          <p className="text-xs uppercase tracking-[0.32em] text-[#9b782d] font-bold">Locations</p>
-          <p className="mt-3 text-3xl font-semibold text-[#10281e]">Kalimpong</p>
+        <div className="rounded-[20px] border border-[#e5dbc0] bg-[#f4efdf] p-4 shadow-sm">
+          <p className="text-[10px] uppercase tracking-[0.28em] text-[#9b782d] font-bold">Locations</p>
+          <p className="mt-2 text-2xl font-semibold text-[#10281e]">Kalimpong</p>
         </div>
-        <div className="rounded-[28px] border border-[#e5dbc0] bg-[#f4efdf] p-6 shadow-sm">
-          <p className="text-xs uppercase tracking-[0.32em] text-[#9b782d] font-bold">Style</p>
-          <p className="mt-3 text-3xl font-semibold text-[#10281e]">Slow luxury</p>
+        <div className="rounded-[20px] border border-[#e5dbc0] bg-[#f4efdf] p-4 shadow-sm">
+          <p className="text-[10px] uppercase tracking-[0.28em] text-[#9b782d] font-bold">Style</p>
+          <p className="mt-2 text-2xl font-semibold text-[#10281e]">Slow luxury</p>
         </div>
       </div>
 

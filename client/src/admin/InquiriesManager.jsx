@@ -7,7 +7,8 @@ import {
   RefreshCw,
   MessageSquare,
   Plus,
-  Check
+  Check,
+  Trash2
 } from 'lucide-react';
 import { useAuth } from './AuthContext.js';
 
@@ -17,6 +18,7 @@ export default function InquiriesManager() {
   const [loading, setLoading] = useState(true);
   const [noteDrafts, setNoteDrafts] = useState({});
   const [savingNoteId, setSavingNoteId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   const fetchInquiries = useCallback(async () => {
     try {
@@ -37,6 +39,25 @@ export default function InquiriesManager() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchInquiries();
   }, [fetchInquiries]);
+
+  const deleteInquiry = async (inq) => {
+    if (!window.confirm(`Delete the inquiry from ${inq.name || 'this guest'}? This cannot be undone.`)) return;
+    setDeletingId(inq.id);
+    try {
+      const res = await apiFetch(`/api/admin/inquiries/${inq.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to delete inquiry');
+      setInquiries((current) => current.filter((item) => item.id !== inq.id));
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Could not delete the inquiry.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const saveNote = async (inq) => {
     setSavingNoteId(inq.id);
@@ -103,10 +124,21 @@ export default function InquiriesManager() {
                   <User className="w-4 h-4 text-[#caa34b]" />
                   {inq.name || 'Anonymous Guest'}
                 </span>
-                <span className="text-[10px] text-white/40 flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
-                  {new Date(inq.created_at).toLocaleString()}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-white/40 flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {new Date(inq.created_at).toLocaleString()}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => deleteInquiry(inq)}
+                    disabled={deletingId === inq.id}
+                    title="Delete inquiry"
+                    className="p-1 rounded-lg text-red-400 hover:bg-red-500/15 transition disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs bg-[#0a1711] p-3 rounded-xl border border-white/5">
@@ -142,27 +174,30 @@ export default function InquiriesManager() {
                   <MessageSquare className="w-3.5 h-3.5 text-[#caa34b]" />
                   Private Note (only visible to admin)
                 </span>
-                {inq.admin_note && (
+                {inq.admin_note ? (
                   <p className="text-xs text-white/80 bg-[#caa34b]/10 border border-[#caa34b]/25 rounded-lg p-2.5 whitespace-pre-wrap">
                     {inq.admin_note}
                   </p>
+                ) : (
+                  <>
+                    <textarea
+                      rows={2}
+                      value={noteDrafts[inq.id] ?? ''}
+                      onChange={(e) => setNoteDrafts((prev) => ({ ...prev, [inq.id]: e.target.value }))}
+                      placeholder="Add a private note about this inquiry..."
+                      className="w-full bg-[#0a1711] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#caa34b]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => saveNote(inq)}
+                      disabled={savingNoteId === inq.id}
+                      className="px-3 py-1.5 bg-[#caa34b] text-[#10281e] font-semibold text-[11px] rounded-lg flex items-center gap-1.5 transition hover:bg-[#d8b85e] disabled:opacity-50"
+                    >
+                      {savingNoteId === inq.id ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                      {savingNoteId === inq.id ? 'Saving...' : 'Add Note'}
+                    </button>
+                  </>
                 )}
-                <textarea
-                  rows={2}
-                  value={noteDrafts[inq.id] ?? inq.admin_note ?? ''}
-                  onChange={(e) => setNoteDrafts((prev) => ({ ...prev, [inq.id]: e.target.value }))}
-                  placeholder="Add a private note about this inquiry..."
-                  className="w-full bg-[#0a1711] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#caa34b]"
-                />
-                <button
-                  type="button"
-                  onClick={() => saveNote(inq)}
-                  disabled={savingNoteId === inq.id}
-                  className="px-3 py-1.5 bg-[#caa34b] text-[#10281e] font-semibold text-[11px] rounded-lg flex items-center gap-1.5 transition hover:bg-[#d8b85e] disabled:opacity-50"
-                >
-                  {savingNoteId === inq.id ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                  {savingNoteId === inq.id ? 'Saving...' : 'Add Note'}
-                </button>
               </div>
             </div>
           ))}

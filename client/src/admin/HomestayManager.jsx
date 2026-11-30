@@ -317,6 +317,53 @@ export default function HomestayManager({ content, onChange }) {
         </button>
       </div>
 
+      {/* Homestays page header image */}
+      <div className="bg-[#10281e] p-5 rounded-2xl border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#0a1711]">
+            <img
+              src={resolveImage(content.homestaysPage?.headerImage || homestays[0]?.mainImage || homestays[0]?.image, window.location.origin)}
+              onError={handleThumbError}
+              alt="Homestays page header"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-white">Homestays Page Header Image</h3>
+            <p className="text-xs text-white/60 mt-1 max-w-md">
+              Image shown on the right side of the “Stay collection” banner on the Homestays page. Leave empty to use the first homestay photo.
+            </p>
+            {!content.homestaysPage?.headerImage && (
+              <p className="text-[11px] text-[#caa34b] mt-1">Currently showing the default (first homestay) image.</p>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openImagePicker((url) => {
+              const latest = contentRef.current || content;
+              onChange({ ...latest, homestaysPage: { ...latest.homestaysPage, headerImage: url } });
+            })}
+            className="px-4 py-2 bg-[#caa34b] text-[#10281e] font-bold text-xs rounded-xl shadow hover:bg-[#d8b85e] transition"
+          >
+            {content.homestaysPage?.headerImage ? 'Change Image' : 'Add Image'}
+          </button>
+          {content.homestaysPage?.headerImage && (
+            <button
+              type="button"
+              onClick={() => {
+                const latest = contentRef.current || content;
+                onChange({ ...latest, homestaysPage: { ...latest.homestaysPage, headerImage: '' } });
+              }}
+              className="px-3 py-2 bg-white/10 text-white text-xs font-semibold rounded-xl hover:bg-white/20 transition"
+            >
+              Remove
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Admin-only global discount control */}
       <div className="bg-gradient-to-r from-[#1a3a2c] to-[#10281e] p-5 rounded-2xl border border-[#caa34b]/30">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">

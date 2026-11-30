@@ -40,7 +40,7 @@ export default function Reviews() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-28 sm:px-8 lg:px-12">
-      <header className="mb-16 rounded-[40px] border border-[#e5dbc0] bg-[#faf7ef] p-10 shadow-sm">
+      <header className="mb-12 sm:mb-16 rounded-[28px] sm:rounded-[40px] border border-[#e5dbc0] bg-[#faf7ef] p-6 sm:p-10 shadow-sm">
         <p className="text-xs uppercase tracking-[0.35em] text-[#9b782d] font-bold">Reviews</p>
         <h1 className="mt-4 text-4xl font-semibold text-[#10281e]">Guest stories from the retreat.</h1>
         <p className="mt-5 max-w-2xl text-base leading-8 text-[#5d645f]">Read real guest experiences and add your own review of the homestays.</p>
