@@ -1,10 +1,7 @@
 export const occasionThemes = [
   { value: 'default', label: 'Default (current look)' },
-  { value: 'christmas', label: 'Christmas' },
-  { value: 'new-year', label: 'New Year' },
+  { value: 'christmas', label: 'Christmas - December' },
   { value: 'january', label: 'Kite & Flag - January' },
-  { value: 'holi', label: 'Holi' },
-  { value: 'diwali', label: 'Diwali' },
 ]
 
 export function occasionThemeClass(theme) {

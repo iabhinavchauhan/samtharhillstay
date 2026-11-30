@@ -16,10 +16,6 @@ import { resolveImage } from '../utils/resolveImage'
 import { ResortContext } from '../context/ResortContext.js'
 import { homestays as defaultHomestays } from '../data/resortData'
 
-const heroOccasionThemes = occasionThemes
-  .filter((theme) => ['default', 'christmas', 'january'].includes(theme.value))
-  .map((theme) => (theme.value === 'christmas' ? { ...theme, label: 'Christmas - December' } : theme))
-
 // Mirrors ResortContext.reconcileHomestays so the editor shows exactly the stays
 // rendered on the live homepage (saved stays merged over the built-in defaults).
 function reconcileHomestays(savedHomestays = []) {
@@ -264,19 +260,6 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
               />
               <span>Section Visible on Homepage</span>
             </label>
-          </div>
-
-          <div className="rounded-xl border border-white/10 bg-[#0a1711] p-4">
-            <label className="block text-xs font-semibold text-white/80 mb-2" htmlFor="hero-occasion-theme">Seasonal hero theme</label>
-            <select
-              id="hero-occasion-theme"
-              value={heroOccasionThemes.some((theme) => theme.value === homepage.hero?.theme) ? homepage.hero.theme : 'default'}
-              onChange={(e) => updateHp('hero', 'theme', e.target.value === 'default' ? '' : e.target.value)}
-              className="w-full max-w-sm bg-[#10281e] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#caa34b]"
-            >
-              {heroOccasionThemes.map((theme) => <option key={theme.value} value={theme.value}>{theme.label}</option>)}
-            </select>
-            <p className="mt-2 text-[11px] text-white/50">Changes the hero styling only. Default keeps the current homepage appearance.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
