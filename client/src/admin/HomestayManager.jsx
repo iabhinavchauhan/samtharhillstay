@@ -262,6 +262,7 @@ export default function HomestayManager({ content, onChange }) {
       amenities: ['Wi-Fi', 'Balcony', 'Breakfast Included'],
       attractions: ['Pine trails', 'Viewpoint'],
       priceStarting: 100,
+      originalPrice: 0,
       currency: 'INR',
       priceLabel: 'per night',
       badge: 'New Stay',
@@ -449,7 +450,7 @@ export default function HomestayManager({ content, onChange }) {
           </div>
 
           {/* Pricing Controls */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-[#0a1711] border border-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 rounded-xl bg-[#0a1711] border border-white/10">
             <div>
               <label className="block text-xs font-semibold text-white/70 mb-1">Starting Price Value</label>
               <input
@@ -458,6 +459,18 @@ export default function HomestayManager({ content, onChange }) {
                 onChange={(e) => updateStay('priceStarting', parseFloat(e.target.value) || 0)}
                 className="w-full bg-[#10281e] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white font-bold"
               />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-white/70 mb-1">Original Price (strikethrough)</label>
+              <input
+                type="number"
+                value={currentStay.originalPrice || 0}
+                onChange={(e) => updateStay('originalPrice', parseFloat(e.target.value) || 0)}
+                placeholder="0 = auto"
+                className="w-full bg-[#10281e] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white font-bold"
+              />
+              <p className="mt-1 text-[10px] text-white/40">Shown crossed out next to the price. 0 = auto-calculated.</p>
             </div>
 
             <div>

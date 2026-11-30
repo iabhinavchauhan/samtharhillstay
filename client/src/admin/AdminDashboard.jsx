@@ -41,6 +41,7 @@ export default function AdminDashboard() {
 
   const [activeTab, setActiveTab] = useState('overview');
   const [content, setContent] = useState(null);
+  const [publishedContent, setPublishedContent] = useState(null);
   const [loadingContent, setLoadingContent] = useState(true);
 
   // Status & action state
@@ -65,6 +66,7 @@ export default function AdminDashboard() {
       if (!res.ok) throw new Error(data.error);
 
       setContent(data.draft);
+      setPublishedContent(data.published || null);
       setHasUnsavedChanges(false);
     } catch (err) {
       showToast(err.message || 'Failed to load content', 'error');
@@ -428,7 +430,7 @@ export default function AdminDashboard() {
 
                 {/* 2. HOMEPAGE BUILDER */}
                 {activeTab === 'homepage' && (
-                  <HomepageEditor content={content} onChange={handleContentChange} onNavigate={setActiveTab} />
+                  <HomepageEditor content={content} publishedContent={publishedContent} onChange={handleContentChange} onNavigate={setActiveTab} />
                 )}
 
                 {activeTab === 'blogs' && (

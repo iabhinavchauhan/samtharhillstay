@@ -1643,6 +1643,33 @@ app.get('/api/admin/inquiries', authenticateToken, async (req, res) => {
   }
 });
 
+app.patch('/api/admin/inquiries/:id/note', authenticateToken, async (req, res) => {
+  try {
+    const note = String(req.body?.admin_note ?? '').slice(0, 2000);
+    const updated = await ContactSubmission.findByIdAndUpdate(
+      req.params.id,
+      { admin_note: note },
+      { returnDocument: 'after' }
+    );
+    if (!updated) return res.status(404).json({ error: 'Inquiry not found.' });
+    res.json({ success: true, inquiry: { ...toPlain(updated), id: updated._id } });
+  } catch (err) {
+    console.error('[Error] Updating inquiry note:', err);
+    res.status(500).json({ error: 'Failed to update note.' });
+  }
+});
+
+app.delete('/api/admin/inquiries/:id', authenticateToken, async (req, res) => {
+  try {
+    const deleted = await ContactSubmission.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'Inquiry not found.' });
+    res.json({ success: true, message: 'Inquiry deleted.' });
+  } catch (err) {
+    console.error('[Error] Deleting inquiry:', err);
+    res.status(500).json({ error: 'Failed to delete inquiry.' });
+  }
+});
+
 app.get('/api/admin/reviews', authenticateToken, async (req, res) => {
   try {
     const reviews = await GuestReview.find().sort({ created_at: -1 }).lean();

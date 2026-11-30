@@ -1,8 +1,8 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ResortContext } from '../context/ResortContext.js'
-import { formatPrice, applyDiscount } from '../utils/currency'
 import { apiFetch } from '../utils/api'
+import { formatPrice, applyDiscount } from '../utils/currency'
 import { resolveImage, responsiveUnsplashImage, responsiveUnsplashSrcSet } from '../utils/resolveImage'
 import { homestays as defaultHomestays } from '../data/resortData'
 import HomestayImage from '../components/HomestayImage'
@@ -222,8 +222,14 @@ export default function Home() {
 
   const stays = homestays.length ? homestays : defaultHomestays
 
-  const occasionTheme = siteData?.theme?.occasionTheme || hero.theme || 'default'
+  const occasionTheme = siteData?.theme?.occasionTheme || 'default'
   const getOccasionImages = () => {
+    // The admin-managed slideshow (hero.images) is always the source of truth for
+    // the hero background, so images added in the admin portal render on the live
+    // site regardless of the selected seasonal theme. Seasonal image sets are only
+    // used as a fallback when no admin images have been configured.
+    const adminImages = Array.isArray(hero.images) ? hero.images.filter(Boolean) : []
+    if (adminImages.length > 0) return adminImages
     switch (occasionTheme) {
       case 'christmas':
         return hero.christmasImages || defaultHero.christmasImages
@@ -234,7 +240,7 @@ export default function Home() {
       case 'diwali':
         return hero.diwaliImages || defaultHero.diwaliImages
       default:
-        return hero.images || defaultHero.images
+        return defaultHero.images
     }
   }
 
@@ -413,7 +419,7 @@ export default function Home() {
     <div className={`overflow-hidden bg-[var(--site-bg,#faf8f1)] text-[var(--site-text,#1b2b22)] ${siteOccasionClass(occasionTheme)}`}>
       {/* 1. HERO SECTION */}
       {hero.visible !== false && (
-        <section id="home" className={`home-hero relative isolate flex items-end bg-[#10281e] ${occasionThemeClass(hero.theme && hero.theme !== 'default' ? hero.theme : siteData?.theme?.occasionTheme)}`}>
+        <section id="home" className={`home-hero relative isolate flex items-end bg-[#10281e] ${occasionThemeClass(occasionTheme)}`}>
           <img
             key={heroImageIndex}
             src={responsiveUnsplashImage(resolvedHeroImage)}
@@ -427,7 +433,7 @@ export default function Home() {
           />
           <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#10281e]/85 via-[#10281e]/30 to-[#10281e]/10" aria-hidden="true" />
           {occasionTheme !== 'default' && <div className="occasion-decoration" aria-hidden="true" />}
-          <div className="home-shell hero-inner relative z-10 flex w-full flex-col justify-end pb-12 pt-28 text-white sm:pb-16 lg:pb-24">
+          <div className="home-shell hero-inner relative z-10 flex w-full flex-col justify-end pb-28 pt-28 text-white sm:pb-16 lg:pb-24">
             <div className="max-w-[760px] animate-[rise-in_.8s_ease_both]">
               {heroTagline && (
                 <p className="mb-4 inline-block rounded-full border border-white/35 bg-[#faf8f1]/90 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#10281e] shadow-lg sm:text-xs">
@@ -440,16 +446,16 @@ export default function Home() {
               <p className="mt-5 max-w-[540px] text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
                 {heroSubtitle}
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-nowrap items-center gap-2 sm:gap-3">
                 <a
                   href="/#contact"
-                  className="hero-primary-button rounded-full bg-[#D8B85E] px-6 py-3 text-xs font-bold text-[#16281e] transition hover:bg-[#c9a94f] shadow-lg"
+                  className="hero-primary-button whitespace-nowrap rounded-full bg-[#D8B85E] px-4 py-3 text-[11px] font-bold text-[#16281e] transition hover:bg-[#c9a94f] shadow-lg sm:px-6 sm:text-xs"
                 >
                   {hero.primaryButtonText || 'Book Your Stay'} <span aria-hidden="true">→</span>
                 </a>
                 <a
                   href={hero.secondaryButtonLink || '#homestays'}
-                  className="hero-secondary-button rounded-full border border-white/50 bg-[#10281e]/30 px-6 py-3 text-xs font-semibold text-white transition hover:bg-white/10"
+                  className="hero-secondary-button whitespace-nowrap rounded-full border border-white/50 bg-[#10281e]/30 px-4 py-3 text-[11px] font-semibold text-white transition hover:bg-white/10 sm:px-6 sm:text-xs"
                 >
                   {hero.secondaryButtonText || 'Explore Homestays'}
                 </a>
@@ -479,7 +485,20 @@ export default function Home() {
                 <span>Limited Time Offer: <span className="font-extrabold">{discount.percent}% OFF</span> on all homestays!</span>
               </div>
             )}
-            {stays.map((stay, index) => (
+            {stays.map((stay, index) => {
+              const basePrice = Number(stay.priceStarting) || 0
+              const hasDiscount = discount.enabled && discount.percent > 0
+              const finalPrice = hasDiscount ? applyDiscount(basePrice, discount) : basePrice
+              // Struck-through "original" price: an admin-set originalPrice when
+              // provided, otherwise the pre-discount price when a discount is
+              // active, otherwise a nearby higher rounded amount.
+              const configuredOriginal = Number(stay.originalPrice) || 0
+              const struckPrice = configuredOriginal > finalPrice
+                ? configuredOriginal
+                : hasDiscount
+                  ? basePrice
+                  : Math.ceil((basePrice * 1.3) / 10) * 10
+              return (
               <article key={stay.slug || stay.name || index} className="stay-card group">
                 <div className="stay-visual">
                   <button
@@ -498,18 +517,22 @@ export default function Home() {
                   <div className="w-full">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-xs uppercase tracking-widest text-[#caa34b] font-bold">{stay.location}</p>
-                      <div className="flex flex-wrap items-center gap-1">
-                        {stay.priceStarting && (
-                          <>
-                            {discount.enabled && discount.percent > 0 && (
-                              <span className="rounded-full bg-[#caa34b] px-2.5 py-1 text-[10px] font-extrabold text-[#10281e]">
+                      <div className="flex flex-col items-end">
+                        {basePrice > 0 && (
+                          <span className="flex items-center gap-1 rounded-full bg-[#10281e] px-3 py-1 text-xs font-bold text-white">
+                            {struckPrice > finalPrice && (
+                              <span className="text-[10px] font-medium text-white/60 line-through">{formatPrice(struckPrice)}</span>
+                            )}
+                            <span>{formatPrice(finalPrice)}</span>
+                            {hasDiscount && (
+                              <span className="discount-blink rounded-full bg-[#caa34b] px-1.5 py-0.5 text-[10px] font-extrabold text-[#10281e]">
                                 {discount.percent}% OFF
                               </span>
                             )}
-                            <span className="rounded-full bg-[#10281e]/10 px-3 py-1 text-xs font-bold text-[#10281e]">
-                              From {formatPrice(applyDiscount(stay.priceStarting, discount))} {stay.priceLabel || 'per night'}
-                            </span>
-                          </>
+                          </span>
+                        )}
+                        {basePrice > 0 && (
+                          <span className="mt-0.5 text-[10px] font-medium text-[#6c7166]">/ person / night, all-inclusive</span>
                         )}
                       </div>
                     </div>
@@ -552,7 +575,8 @@ export default function Home() {
                   </div>
                 </div>
               </article>
-            ))}
+              )
+            })}
           </div>
         </div>
 
@@ -671,10 +695,10 @@ export default function Home() {
           <p className="section-kicker mb-4">Pick-up &amp; Drop From</p>
           <div className="journey-pickups">
             {[
-              ['NJP Railway Station', 'Approx. 3 hrs'],
-              ['Bagdogra Airport', 'Approx. 3.5 hrs'],
-              ['New Mal Junction', 'Approx. 2.5 hrs'],
-              ['Siliguri', 'Approx. 3 hrs'],
+              ['NJP Railway Station', 'Approx. 2 hrs'],
+              ['Bagdogra Airport', 'Approx. 2.5 hrs'],
+              ['New Mal Junction', 'Approx. 1.5 hrs'],
+              ['Siliguri', 'Approx. 2 hrs'],
             ].map(([place, duration]) => (
               <article key={place} className="journey-pickup flex min-h-[120px] flex-col justify-center text-center">
                 <h3 className="display-font text-lg font-semibold text-[#173528]">{place}</h3>
@@ -729,7 +753,7 @@ export default function Home() {
               {(clustersData.clusters || []).map((cluster, index) => (
                 <article key={cluster.title || index} className="attraction-card" style={{ backgroundColor: '#fffdf8', borderColor: '#e2dccf', borderWidth: '1px', borderRadius: '22px', padding: '20px', boxShadow: '0 8px 22px rgba(27, 53, 39, 0.06)' }}>
                   <div className="flex items-center gap-2.5 mb-3">
-                    <span className="display-font grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#e2dccf] bg-[#f5f0e1] text-[10px] font-bold text-[#a17b2f]" style={{ backgroundColor: '#f5f0e1', borderColor: '#e2dccf', color: '#a17b2f' }}>
+                    <span className="display-font grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#153226] bg-[#153226] text-[10px] font-bold text-white" style={{ backgroundColor: '#153226', borderColor: '#153226', color: '#ffffff' }}>
                       0{index + 1}
                     </span>
                     <h3 className="text-[13px] font-bold leading-5" style={{ color: '#173528' }}>{cluster.title}</h3>
@@ -832,7 +856,7 @@ export default function Home() {
                       className="h-20 w-20 shrink-0 rounded-full border-[4px] border-[#c5a453] object-cover shadow-md transition duration-300 group-hover:scale-105 sm:h-28 sm:w-28"
                   />
                   <div className="min-w-0">
-                    <span className="mx-auto mb-4 grid h-11 w-11 place-items-center rounded-full border border-[#e1d5b3] bg-[#f7f2e5] text-xs font-bold tracking-wide text-[#9b782d] sm:mx-0">
+                    <span className="mx-auto mb-4 grid h-11 w-11 place-items-center rounded-full border border-[#153226] bg-[#153226] text-xs font-bold tracking-wide text-white sm:mx-0">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     <h3 className="display-font text-xl font-semibold leading-tight text-[#173528] sm:text-2xl">{item.title}</h3>

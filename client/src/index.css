@@ -77,16 +77,18 @@ body {
 @keyframes welcome-rise-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 600px) {
   .welcome-overlay { padding: 16px; }
-  .welcome-dialog { border-radius: 18px; }
-  .welcome-art { height: 112px; }
-  .welcome-content { padding: 25px 24px 26px; }
-  .welcome-content h2 { font-size: 27px; }
-  .welcome-description { font-size: 14px; }
-  .welcome-highlights { gap: 12px 14px; margin: 21px 0 25px; }
-  .welcome-highlights li { gap: 8px; font-size: 13px; }
-  .welcome-actions { gap: 12px; }
-  .welcome-logo { width: 72px; height: 72px; }
-  .welcome-primary, .welcome-later { min-height: 44px; font-size: 13px; }
+  .welcome-dialog { width: min(360px, 100%); border-radius: 16px; }
+  .welcome-art { height: 86px; }
+  .welcome-content { padding: 18px 20px 20px; }
+  .welcome-kicker { margin-bottom: 6px; font-size: 12px; }
+  .welcome-content h2 { font-size: 22px; }
+  .welcome-tagline { margin: 2px 0 9px; font-size: 11px; }
+  .welcome-description { font-size: 13px; }
+  .welcome-highlights { gap: 9px 12px; margin: 15px 0 18px; }
+  .welcome-highlights li { gap: 7px; font-size: 12px; }
+  .welcome-actions { gap: 10px; }
+  .welcome-logo { width: 54px; height: 54px; }
+  .welcome-primary, .welcome-later { min-height: 40px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .welcome-overlay, .welcome-dialog { animation: none; } }
 
@@ -387,6 +389,19 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes discount-blink {
+  0%, 100% { background-color: #caa34b; }
+  50% { background-color: #f0d98a; }
+}
+
+.discount-blink {
+  animation: discount-blink 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discount-blink { animation: none; }
+}
+
 @media (max-width: 900px) {
   .journey-pickups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -403,7 +418,7 @@ body {
   .journey-section { padding-block: 32px; }
   .journey-pickup { align-items: flex-start; gap: 9px; padding: 12px; }
   .journey-pickup-icon { width: 32px; height: 32px; flex-basis: 32px; border-radius: 11px; }
-  .home-hero { min-height: clamp(500px, calc(100svh - 118px), 680px); margin: 96px 12px 22px; border-radius: 22px; }
+  .home-hero { min-height: clamp(440px, calc(100svh - 150px), 600px); margin: 96px 12px 22px; border-radius: 22px; }
   .home-explore { margin: 22px 12px; border-radius: 22px; }
   .stay-card { grid-template-columns: 1fr; gap: 0; padding: 14px; border-radius: 20px; }
   .suviksha-card { grid-template-columns: 1fr; }
@@ -457,4 +472,46 @@ body {
       column-count: 3;
     }
   }
+}
+
+/* ===== January — Kite & Flag (Basant Panchami + Republic Day) ===== */
+.home-hero.occasion-theme--january { --occasion-accent: #ff9933; --occasion-glow: rgba(255, 153, 51, .26); --occasion-soft: #fff3e3; }
+.home-hero.occasion-theme--january .hero-background-image { filter: saturate(1.06) brightness(.9); }
+.home-hero.occasion-theme--january .hero-primary-button { background: #ff9933; color: #17253b; }
+.home-hero.occasion-theme--january .hero-primary-button:hover { background: #e68520; }
+
+.explore-section.occasion-theme--january { --occasion-accent: #138808; --occasion-deep: #0f5e1f; --occasion-soft: #eef7ea; background-color: #f2f8ee; }
+
+.site-occasion--january {
+  --site-bg: #fbf7ee;
+  --paper: #fbf7ee;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(255, 153, 51, 0.14), transparent 42%),
+    radial-gradient(ellipse at 88% 18%, rgba(19, 136, 8, 0.12), transparent 44%),
+    linear-gradient(180deg, #ff9933 0%, #ffd9a8 22%, #fffdf8 46%, #ffffff 54%, #e7f4e0 78%, #138808 100%) !important;
+  background-size: 100% 100%, 100% 100%, 100% 220% !important;
+  background-repeat: no-repeat, no-repeat, no-repeat !important;
+  animation: january-flag-wave 16s ease-in-out infinite alternate;
+}
+@keyframes january-flag-wave {
+  from { background-position: 0 0, 0 0, 0 8%; }
+  to { background-position: 0 0, 0 0, 0 92%; }
+}
+.site-occasion--january > main > div { background: transparent !important; }
+.site-occasion--january .home-navbar { background: linear-gradient(115deg, rgba(230, 133, 32, .96), rgba(19, 136, 8, .92)); border-color: rgba(255, 255, 255, .28); }
+.site-occasion--january .home-navbar-scrolled { background: linear-gradient(115deg, #e68520, #138808); }
+.site-occasion--january .home-hero .hero-primary-button { background: #ff9933; color: #17253b; }
+.site-occasion--january .home-hero .hero-primary-button:hover { background: #e68520; }
+.site-occasion--january section.bg-\[\#f5f2e8\],
+.site-occasion--january section.bg-\[\#f7f6f0\],
+.site-occasion--january .journey-section { background: rgba(255, 255, 255, 0.42) !important; border-color: rgba(255, 255, 255, 0.55) !important; }
+.site-occasion--january section.bg-white { background: rgba(255, 255, 255, 0.5) !important; }
+.site-occasion--january .stay-card,
+.site-occasion--january .suviksha-card,
+.site-occasion--january .attraction-card,
+.site-occasion--january .attractions-pair-shell { background: rgba(255, 253, 248, 0.92) !important; box-shadow: 0 16px 40px rgba(15, 60, 30, 0.18) !important; }
+.site-occasion--january footer { background: linear-gradient(155deg, #0f5e1f 0%, #138808 55%, #b35a12 100%) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-occasion--january { animation: none !important; }
 }

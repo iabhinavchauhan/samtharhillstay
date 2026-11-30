@@ -16,7 +16,9 @@ import { resolveImage } from '../utils/resolveImage'
 import { ResortContext } from '../context/ResortContext.js'
 import { homestays as defaultHomestays } from '../data/resortData'
 
-const heroOccasionThemes = occasionThemes.filter((theme) => ['default', 'christmas'].includes(theme.value))
+const heroOccasionThemes = occasionThemes
+  .filter((theme) => ['default', 'christmas', 'january'].includes(theme.value))
+  .map((theme) => (theme.value === 'christmas' ? { ...theme, label: 'Christmas - December' } : theme))
 
 // Mirrors ResortContext.reconcileHomestays so the editor shows exactly the stays
 // rendered on the live homepage (saved stays merged over the built-in defaults).
@@ -57,7 +59,7 @@ const defaultWelcomePopup = {
   logo: '/favicon.png',
 }
 
-export default function HomepageEditor({ content, onChange, onNavigate }) {
+export default function HomepageEditor({ content, publishedContent, onChange, onNavigate }) {
   const { reviews = [] } = useContext(ResortContext)
   const [activeSectionKey, setActiveSectionKey] = useState('hero');
   const [imageModalOpen, setImageModalOpen] = useState(false);
@@ -66,6 +68,15 @@ export default function HomepageEditor({ content, onChange, onNavigate }) {
   const homepage = content.homepage || {};
   const welcomePopup = homepage.welcomePopup || defaultWelcomePopup
   const homepageStays = reconcileHomestays(content.homestays || [])
+
+  // The hero slideshow must mirror what the live website shows. Prefer the draft's
+  // own list, but fall back to the published list when the draft has none, so the
+  // portal never appears empty while the website still renders images.
+  const draftHeroImages = Array.isArray(homepage.hero?.images) ? homepage.hero.images : []
+  const publishedHeroImages = Array.isArray(publishedContent?.homepage?.hero?.images)
+    ? publishedContent.homepage.hero.images
+    : []
+  const heroImages = draftHeroImages.length > 0 ? draftHeroImages : publishedHeroImages
 
   const persistHomestays = (stays) => onChange({ ...content, homestays: stays, homestayDefaultsReconciled: true })
 
@@ -83,6 +94,7 @@ export default function HomepageEditor({ content, onChange, onNavigate }) {
       amenities: ['Wi-Fi', 'Balcony', 'Breakfast Included'],
       attractions: ['Pine trails', 'Viewpoint'],
       priceStarting: 100,
+      originalPrice: 0,
       currency: 'INR',
       priceLabel: 'per night',
       badge: 'New Stay',
@@ -317,8 +329,7 @@ export default function HomepageEditor({ content, onChange, onNavigate }) {
                 type="button"
                 onClick={() => {
                   openImagePicker((newUrl) => {
-                    const currentImages = homepage.hero?.images || [];
-                    updateHp('hero', 'images', [...currentImages, newUrl]);
+                    updateHp('hero', 'images', [...heroImages, newUrl]);
                   });
                 }}
                 className="px-3 py-1.5 bg-[#caa34b] text-[#10281e] font-semibold text-xs rounded-lg flex items-center gap-1.5"
@@ -329,7 +340,7 @@ export default function HomepageEditor({ content, onChange, onNavigate }) {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-              {(homepage.hero?.images || []).map((imgUrl, i) => (
+              {heroImages.map((imgUrl, i) => (
                 <div key={i} className="group relative rounded-xl overflow-hidden border border-white/15 h-28 bg-black/40">
                   <img
                     key={`${i}-${imgUrl}`}
@@ -351,7 +362,7 @@ export default function HomepageEditor({ content, onChange, onNavigate }) {
                       type="button"
                       onClick={() => {
                         openImagePicker((repUrl) => {
-                          const updated = [...homepage.hero.images];
+                          const updated = [...heroImages];
                           updated[i] = repUrl;
                           updateHp('hero', 'images', updated);
                         });
@@ -364,7 +375,7 @@ export default function HomepageEditor({ content, onChange, onNavigate }) {
                     <button
                       type="button"
                       onClick={() => {
-                        const updated = homepage.hero.images.filter((_, idx) => idx !== i);
+                        const updated = heroImages.filter((_, idx) => idx !== i);
                         updateHp('hero', 'images', updated);
                       }}
                       className="p-1.5 bg-red-500 text-white rounded-lg text-xs"

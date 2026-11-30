@@ -53,7 +53,7 @@ export default function Footer() {
               href={contact.whatsappLink || 'https://wa.me/919804600910'}
               target="_blank"
               rel="noreferrer"
-              className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-white transition hover:border-[#d2b45f]/50 hover:bg-white/10"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#D8B85E] px-4 py-2.5 text-xs font-semibold text-[#17291e] transition hover:bg-[#c9a94f]"
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.1-3.2A8.5 8.5 0 1 1 20 11.5Z" /><path d="M9 8.5c.3-.6.6-.6.9-.6h.5l.8 1.9-.9 1a7 7 0 0 0 2.8 2.8l1-.9 1.9.8" /></svg>
               Chat with our team <span aria-hidden="true">→</span>

@@ -4,7 +4,10 @@ import {
   Inbox,
   User,
   Clock,
-  RefreshCw
+  RefreshCw,
+  MessageSquare,
+  Plus,
+  Check
 } from 'lucide-react';
 import { useAuth } from './AuthContext.js';
 
@@ -12,6 +15,8 @@ export default function InquiriesManager() {
   const { token } = useAuth();
   const [inquiries, setInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [noteDrafts, setNoteDrafts] = useState({});
+  const [savingNoteId, setSavingNoteId] = useState(null);
 
   const fetchInquiries = useCallback(async () => {
     try {
@@ -32,6 +37,30 @@ export default function InquiriesManager() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchInquiries();
   }, [fetchInquiries]);
+
+  const saveNote = async (inq) => {
+    setSavingNoteId(inq.id);
+    try {
+      const res = await apiFetch(`/api/admin/inquiries/${inq.id}/note`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ admin_note: noteDrafts[inq.id] ?? inq.admin_note ?? '' })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to save note');
+      setInquiries((current) => current.map((item) => (
+        item.id === inq.id ? { ...item, admin_note: data.inquiry.admin_note } : item
+      )));
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Could not save the note.');
+    } finally {
+      setSavingNoteId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -107,6 +136,34 @@ export default function InquiriesManager() {
                   <p>{inq.message}</p>
                 </div>
               )}
+
+              <div className="pt-3 border-t border-white/10 space-y-2">
+                <span className="text-white/60 text-[11px] font-semibold flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5 text-[#caa34b]" />
+                  Private Note (only visible to admin)
+                </span>
+                {inq.admin_note && (
+                  <p className="text-xs text-white/80 bg-[#caa34b]/10 border border-[#caa34b]/25 rounded-lg p-2.5 whitespace-pre-wrap">
+                    {inq.admin_note}
+                  </p>
+                )}
+                <textarea
+                  rows={2}
+                  value={noteDrafts[inq.id] ?? inq.admin_note ?? ''}
+                  onChange={(e) => setNoteDrafts((prev) => ({ ...prev, [inq.id]: e.target.value }))}
+                  placeholder="Add a private note about this inquiry..."
+                  className="w-full bg-[#0a1711] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#caa34b]"
+                />
+                <button
+                  type="button"
+                  onClick={() => saveNote(inq)}
+                  disabled={savingNoteId === inq.id}
+                  className="px-3 py-1.5 bg-[#caa34b] text-[#10281e] font-semibold text-[11px] rounded-lg flex items-center gap-1.5 transition hover:bg-[#d8b85e] disabled:opacity-50"
+                >
+                  {savingNoteId === inq.id ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                  {savingNoteId === inq.id ? 'Saving...' : 'Add Note'}
+                </button>
+              </div>
             </div>
           ))}
         </div>

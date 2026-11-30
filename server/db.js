@@ -63,6 +63,7 @@ const contactSubmissionSchema = new mongoose.Schema({
   adults: { type: Number, default: 1 },
   child_ages: { type: [Number], default: [] },
   message: { type: String, default: '' },
+  admin_note: { type: String, default: '' },
   created_at: { type: Date, default: Date.now }
 });
 
@@ -491,6 +492,11 @@ export const ContactSubmission = {
     if (isMongoConnected) return MongoContactSubmission.find(query);
     return wrapQuery(memory.contactSubmissions.map(c => ({ ...c })));
   },
+  findById(id) {
+    if (isMongoConnected) return MongoContactSubmission.findById(id);
+    const found = memory.contactSubmissions.find(c => c._id?.toString() === id?.toString());
+    return wrapQuery(found ? { ...found } : null);
+  },
   async create(data) {
     if (isMongoConnected) return MongoContactSubmission.create(data);
     const doc = {
@@ -500,6 +506,19 @@ export const ContactSubmission = {
     };
     memory.contactSubmissions.unshift(doc);
     return doc;
+  },
+  async findByIdAndUpdate(id, update, options = {}) {
+    if (isMongoConnected) return MongoContactSubmission.findByIdAndUpdate(id, update, options);
+    const idx = memory.contactSubmissions.findIndex(c => c._id?.toString() === id?.toString());
+    if (idx === -1) return null;
+    memory.contactSubmissions[idx] = { ...memory.contactSubmissions[idx], ...update };
+    return { ...memory.contactSubmissions[idx] };
+  },
+  async findByIdAndDelete(id) {
+    if (isMongoConnected) return MongoContactSubmission.findByIdAndDelete(id);
+    const idx = memory.contactSubmissions.findIndex(c => c._id?.toString() === id?.toString());
+    if (idx === -1) return null;
+    return memory.contactSubmissions.splice(idx, 1)[0];
   }
 };
 
