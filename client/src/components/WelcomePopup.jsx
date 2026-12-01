@@ -49,6 +49,20 @@ export default function WelcomePopup() {
     setDismissed(true)
   }
 
+  const handlePrimaryClick = (event) => {
+    dismiss()
+    const hashIndex = primaryButtonLink.indexOf('#')
+    if (hashIndex === -1) return
+    const targetPath = primaryButtonLink.slice(0, hashIndex) || '/'
+    if (targetPath !== pathname) return
+    event.preventDefault()
+    const id = decodeURIComponent(primaryButtonLink.slice(hashIndex + 1))
+    const el = document.getElementById(id)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
   if (dismissed || pathname !== '/' || !visible || !isPopupVisible) return null
 
   return (
@@ -76,7 +90,7 @@ export default function WelcomePopup() {
             {highlights.map((highlight) => <li key={highlight}><span aria-hidden="true">✓</span>{highlight}</li>)}
           </ul>
           <div className="welcome-actions">
-            <Link className="welcome-primary" to={primaryButtonLink} onClick={dismiss}>{primaryButtonText}</Link>
+            <Link className="welcome-primary" to={primaryButtonLink} onClick={handlePrimaryClick}>{primaryButtonText}</Link>
             <button className="welcome-later" type="button" onClick={dismiss}>{secondaryButtonText}</button>
           </div>
         </div>
