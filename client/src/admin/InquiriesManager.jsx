@@ -18,6 +18,7 @@ export default function InquiriesManager() {
   const [loading, setLoading] = useState(true);
   const [noteDrafts, setNoteDrafts] = useState({});
   const [savingNoteId, setSavingNoteId] = useState(null);
+  const [deletingNoteId, setDeletingNoteId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
   const fetchInquiries = useCallback(async () => {
@@ -60,26 +61,50 @@ export default function InquiriesManager() {
   };
 
   const saveNote = async (inq) => {
+    const text = (noteDrafts[inq.id] ?? '').trim();
+    if (!text) return;
     setSavingNoteId(inq.id);
     try {
-      const res = await apiFetch(`/api/admin/inquiries/${inq.id}/note`, {
-        method: 'PATCH',
+      const res = await apiFetch(`/api/admin/inquiries/${inq.id}/notes`, {
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ admin_note: noteDrafts[inq.id] ?? inq.admin_note ?? '' })
+        body: JSON.stringify({ text })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to save note');
       setInquiries((current) => current.map((item) => (
-        item.id === inq.id ? { ...item, admin_note: data.inquiry.admin_note } : item
+        item.id === inq.id ? { ...item, notes: data.inquiry.notes } : item
       )));
+      setNoteDrafts((prev) => ({ ...prev, [inq.id]: '' }));
     } catch (err) {
       console.error(err);
       alert(err.message || 'Could not save the note.');
     } finally {
       setSavingNoteId(null);
+    }
+  };
+
+  const deleteNote = async (inq, noteId) => {
+    if (!window.confirm('Delete this note? This cannot be undone.')) return;
+    setDeletingNoteId(noteId);
+    try {
+      const res = await apiFetch(`/api/admin/inquiries/${inq.id}/notes/${noteId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to delete note');
+      setInquiries((current) => current.map((item) => (
+        item.id === inq.id ? { ...item, notes: data.inquiry.notes } : item
+      )));
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Could not delete the note.');
+    } finally {
+      setDeletingNoteId(null);
     }
   };
 
@@ -172,32 +197,47 @@ export default function InquiriesManager() {
               <div className="pt-3 border-t border-white/10 space-y-2">
                 <span className="text-white/60 text-[11px] font-semibold flex items-center gap-1.5">
                   <MessageSquare className="w-3.5 h-3.5 text-[#caa34b]" />
-                  Private Note (only visible to admin)
+                  Private Notes (only visible to admin)
                 </span>
-                {inq.admin_note ? (
-                  <p className="text-xs text-white/80 bg-[#caa34b]/10 border border-[#caa34b]/25 rounded-lg p-2.5 whitespace-pre-wrap">
-                    {inq.admin_note}
-                  </p>
-                ) : (
-                  <>
-                    <textarea
-                      rows={2}
-                      value={noteDrafts[inq.id] ?? ''}
-                      onChange={(e) => setNoteDrafts((prev) => ({ ...prev, [inq.id]: e.target.value }))}
-                      placeholder="Add a private note about this inquiry..."
-                      className="w-full bg-[#0a1711] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#caa34b]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => saveNote(inq)}
-                      disabled={savingNoteId === inq.id}
-                      className="px-3 py-1.5 bg-[#caa34b] text-[#10281e] font-semibold text-[11px] rounded-lg flex items-center gap-1.5 transition hover:bg-[#d8b85e] disabled:opacity-50"
-                    >
-                      {savingNoteId === inq.id ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                      {savingNoteId === inq.id ? 'Saving...' : 'Add Note'}
-                    </button>
-                  </>
+                {(inq.notes || []).length > 0 && (
+                  <ul className="space-y-2">
+                    {(inq.notes || []).map((note) => (
+                      <li key={note.id} className="text-xs text-white/80 bg-[#caa34b]/10 border border-[#caa34b]/25 rounded-lg p-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="whitespace-pre-wrap flex-1">{note.text}</p>
+                          <button
+                            type="button"
+                            onClick={() => deleteNote(inq, note.id)}
+                            disabled={deletingNoteId === note.id}
+                            title="Delete note"
+                            className="p-1 rounded-md text-red-400 hover:bg-red-500/15 transition disabled:opacity-50 shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <span className="text-[10px] text-white/40 mt-1 block">
+                          {new Date(note.created_at).toLocaleString()}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
+                <textarea
+                  rows={2}
+                  value={noteDrafts[inq.id] ?? ''}
+                  onChange={(e) => setNoteDrafts((prev) => ({ ...prev, [inq.id]: e.target.value }))}
+                  placeholder="Add a private note about this inquiry..."
+                  className="w-full bg-[#0a1711] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#caa34b]"
+                />
+                <button
+                  type="button"
+                  onClick={() => saveNote(inq)}
+                  disabled={savingNoteId === inq.id || !(noteDrafts[inq.id] ?? '').trim()}
+                  className="px-3 py-1.5 bg-[#caa34b] text-[#10281e] font-semibold text-[11px] rounded-lg flex items-center gap-1.5 transition hover:bg-[#d8b85e] disabled:opacity-50"
+                >
+                  {savingNoteId === inq.id ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                  {savingNoteId === inq.id ? 'Saving...' : 'Add Note'}
+                </button>
               </div>
             </div>
           ))}

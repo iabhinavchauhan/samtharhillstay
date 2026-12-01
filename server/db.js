@@ -64,6 +64,14 @@ const contactSubmissionSchema = new mongoose.Schema({
   child_ages: { type: [Number], default: [] },
   message: { type: String, default: '' },
   admin_note: { type: String, default: '' },
+  notes: {
+    type: [{
+      id: { type: String },
+      text: { type: String, default: '' },
+      created_at: { type: Date, default: Date.now }
+    }],
+    default: []
+  },
   created_at: { type: Date, default: Date.now }
 });
 

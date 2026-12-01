@@ -1661,6 +1661,52 @@ app.patch('/api/admin/inquiries/:id/note', authenticateToken, async (req, res) =
   }
 });
 
+app.post('/api/admin/inquiries/:id/notes', authenticateToken, async (req, res) => {
+  try {
+    const text = String(req.body?.text ?? '').trim().slice(0, 2000);
+    if (!text) return res.status(400).json({ error: 'Note text is required.' });
+    const existing = await ContactSubmission.findById(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Inquiry not found.' });
+    const plain = toPlain(existing);
+    const notes = Array.isArray(plain.notes) ? plain.notes.slice() : [];
+    notes.push({
+      id: 'note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      text,
+      created_at: new Date()
+    });
+    const updated = await ContactSubmission.findByIdAndUpdate(
+      req.params.id,
+      { notes },
+      { returnDocument: 'after' }
+    );
+    if (!updated) return res.status(404).json({ error: 'Inquiry not found.' });
+    res.json({ success: true, inquiry: { ...toPlain(updated), id: updated._id } });
+  } catch (err) {
+    console.error('[Error] Adding inquiry note:', err);
+    res.status(500).json({ error: 'Failed to add note.' });
+  }
+});
+
+app.delete('/api/admin/inquiries/:id/notes/:noteId', authenticateToken, async (req, res) => {
+  try {
+    const existing = await ContactSubmission.findById(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Inquiry not found.' });
+    const plain = toPlain(existing);
+    const notes = (Array.isArray(plain.notes) ? plain.notes : [])
+      .filter((note) => note.id?.toString() !== req.params.noteId?.toString());
+    const updated = await ContactSubmission.findByIdAndUpdate(
+      req.params.id,
+      { notes },
+      { returnDocument: 'after' }
+    );
+    if (!updated) return res.status(404).json({ error: 'Inquiry not found.' });
+    res.json({ success: true, inquiry: { ...toPlain(updated), id: updated._id } });
+  } catch (err) {
+    console.error('[Error] Deleting inquiry note:', err);
+    res.status(500).json({ error: 'Failed to delete note.' });
+  }
+});
+
 app.delete('/api/admin/inquiries/:id', authenticateToken, async (req, res) => {
   try {
     const deleted = await ContactSubmission.findByIdAndDelete(req.params.id);
