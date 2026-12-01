@@ -511,3 +511,83 @@ body {
 .site-occasion--january .suviksha-card,
 .site-occasion--january .attraction-card,
 .site-occasion--january .attractions-pair-shell { background: rgba(255, 253, 248, 0.92) !important; box-shadow: 0 16px 40px rgba(15, 60, 30, 0.18) !important; }
+
+/* ===== Valentine's — February (isolated theme; no effect on other themes) ===== */
+.home-hero.occasion-theme--valentine { --occasion-accent: #701D35; --occasion-glow: rgba(112, 29, 53, .16); --occasion-soft: #FFF9F6; }
+.home-hero.occasion-theme--valentine .occasion-decoration { background: radial-gradient(ellipse at 84% 14%, rgba(217, 135, 155, .14), transparent 34%), radial-gradient(ellipse at 10% 88%, rgba(112, 29, 53, .14), transparent 38%); }
+/* One/two extremely subtle static hearts (no animation) */
+.home-hero.occasion-theme--valentine .occasion-decoration::before,
+.home-hero.occasion-theme--valentine .occasion-decoration::after {
+  content: '♥';
+  position: absolute;
+  color: rgba(247, 230, 233, .55);
+  line-height: 1;
+  pointer-events: none;
+}
+.home-hero.occasion-theme--valentine .occasion-decoration::before { top: 16%; right: 12%; font-size: 18px; }
+.home-hero.occasion-theme--valentine .occasion-decoration::after { bottom: 22%; right: 24%; font-size: 12px; color: rgba(217, 135, 155, .5); }
+
+/* Valentine hero content (only rendered for the valentine theme) */
+.valentine-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(217, 135, 155, .55);
+  border-radius: 999px;
+  background: rgba(112, 29, 53, .55);
+  padding: 6px 14px;
+  color: #FFF9F6;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  backdrop-filter: blur(4px);
+}
+.valentine-script {
+  font-family: 'Brush Script MT', 'Segoe Script', 'Great Vibes', cursive;
+  font-weight: 500;
+  color: #D9879B;
+  font-size: 1.08em;
+}
+.valentine-heart-line {
+  display: inline-block;
+  position: relative;
+  margin-left: 8px;
+  color: #D9879B;
+  font-size: .5em;
+  vertical-align: middle;
+  transform: translateY(-.35em);
+}
+.valentine-heart-line::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 26px;
+  height: 1px;
+  margin-right: 6px;
+  background: linear-gradient(90deg, transparent, #D9879B);
+}
+
+.explore-section.occasion-theme--valentine { --occasion-accent: #701D35; --occasion-deep: #701D35; --occasion-soft: #FFF9F6; background-color: #FFF9F6; }
+/* Keep default text colors in the Valentine theme */
+.explore-section.occasion-theme--valentine .section-kicker { color: #a48236; }
+.explore-section.occasion-theme--valentine .section-title { color: var(--pine); }
+.explore-section.occasion-theme--valentine .explore-card-title { color: #10281e; }
+.explore-section.occasion-theme--valentine .explore-tag { background: #f4efdf; color: #10281e; }
+
+.site-occasion--valentine {
+  --site-bg: #FFF9F6;
+  --paper: #FFF9F6;
+  background:
+    radial-gradient(ellipse at 15% 12%, rgba(217, 135, 155, 0.08), transparent 40%),
+    radial-gradient(ellipse at 85% 22%, rgba(112, 29, 53, 0.05), transparent 42%),
+    linear-gradient(180deg, #FFF9F6 0%, #F7E6E9 100%) !important;
+}
+.site-occasion--valentine > main > div { background: transparent !important; }
+.site-occasion--valentine .home-navbar { background: linear-gradient(115deg, #701D35 0%, #822542 100%); border-color: rgba(217, 135, 155, .28); }
+.site-occasion--valentine .home-navbar-scrolled { background: linear-gradient(115deg, #5f1930 0%, #701D35 100%); }
+/* Subtle rose accents for active + hover navigation states */
+.site-occasion--valentine .home-navbar a[aria-current="location"] { background: rgba(217, 135, 155, .22) !important; color: #FFFFFF !important; }
+.site-occasion--valentine .home-navbar nav a:hover { color: #F7E6E9 !important; }

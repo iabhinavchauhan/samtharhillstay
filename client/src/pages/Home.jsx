@@ -435,17 +435,31 @@ export default function Home() {
           {occasionTheme !== 'default' && <div className="occasion-decoration" aria-hidden="true" />}
           <div className="home-shell hero-inner relative z-10 flex w-full flex-col justify-end pb-28 pt-28 text-white sm:pb-16 lg:pb-24">
             <div className="max-w-[760px] animate-[rise-in_.8s_ease_both]">
-              {heroTagline && (
-                <p className="mb-4 inline-block rounded-full border border-white/35 bg-[#faf8f1]/90 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#10281e] shadow-lg sm:text-xs">
-                  {heroTagline}
-                </p>
+              {occasionTheme === 'valentine' ? (
+                <>
+                  <p className="valentine-hero-badge">♥ Valentine's Day Special</p>
+                  <h1 className="display-font max-w-[700px] text-[40px] font-semibold leading-[1.04] text-[#fffdf6] sm:text-6xl lg:text-[70px]">
+                    Calm hillside stays shaped for <span className="valentine-script">love</span><span className="valentine-heart-line" aria-hidden="true">♥</span>
+                  </h1>
+                  <p className="mt-5 max-w-[540px] text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
+                    A quiet mountain escape for two — slow mornings, misty views, and time together.
+                  </p>
+                </>
+              ) : (
+                <>
+                  {heroTagline && (
+                    <p className="mb-4 inline-block rounded-full border border-white/35 bg-[#faf8f1]/90 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#10281e] shadow-lg sm:text-xs">
+                      {heroTagline}
+                    </p>
+                  )}
+                  <h1 className="display-font max-w-[700px] text-[40px] font-semibold leading-[1.04] text-[#fffdf6] sm:text-6xl lg:text-[70px]">
+                    {heroTitle}
+                  </h1>
+                  <p className="mt-5 max-w-[540px] text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
+                    {heroSubtitle}
+                  </p>
+                </>
               )}
-              <h1 className="display-font max-w-[700px] text-[40px] font-semibold leading-[1.04] text-[#fffdf6] sm:text-6xl lg:text-[70px]">
-                {heroTitle}
-              </h1>
-              <p className="mt-5 max-w-[540px] text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
-                {heroSubtitle}
-              </p>
               <div className="mt-8 flex flex-nowrap items-center gap-2 sm:gap-3">
                 <a
                   href="/#contact"

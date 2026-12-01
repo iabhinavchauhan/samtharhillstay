@@ -2,6 +2,7 @@ export const occasionThemes = [
   { value: 'default', label: 'Default (current look)' },
   { value: 'christmas', label: 'Christmas - December' },
   { value: 'january', label: 'Kite & Flag - January' },
+  { value: 'valentine', label: "Valentine's - February" },
 ]
 
 export function occasionThemeClass(theme) {
