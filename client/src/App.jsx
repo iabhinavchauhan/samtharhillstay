@@ -32,6 +32,7 @@ function PublicLayout() {
   return (
     <div className={`min-h-screen bg-[var(--site-bg,#faf8f1)] text-[var(--site-text,#1b2b22)] ${occasionClass}`}>
       {occasionTheme === 'christmas' && <div className="site-snowfall" aria-hidden="true" />}
+      {occasionTheme === 'january' && <div className="site-snowfall site-snowfall--tricolor" aria-hidden="true" />}
       <Navbar />
       <WelcomePopup />
       {siteDataError && (

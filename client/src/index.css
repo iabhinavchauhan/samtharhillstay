@@ -349,6 +349,18 @@ body {
   }
 }
 
+/* January tricolor snowfall — green center, white ring, saffron outer (January theme only) */
+.site-snowfall--tricolor {
+  opacity: 0.65;
+  background-image:
+    radial-gradient(circle 7px at 24px 36px, #138808 0 32%, #ffffff 32% 64%, #ff9933 64% 90%, transparent 90%),
+    radial-gradient(circle 5.5px at 110px 85px, #138808 0 32%, #ffffff 32% 64%, #ff9933 64% 90%, transparent 90%),
+    radial-gradient(circle 8px at 180px 28px, #138808 0 32%, #ffffff 32% 64%, #ff9933 64% 90%, transparent 90%),
+    radial-gradient(circle 5px at 72px 155px, #138808 0 32%, #ffffff 32% 64%, #ff9933 64% 90%, transparent 90%);
+  background-size: 220px 220px, 260px 260px, 310px 310px, 180px 180px;
+  animation: site-snow-fall 18s linear infinite;
+}
+
 .site-occasion--new-year {
   --site-bg: #f1f4f9;
   --paper: #f1f4f9;
@@ -485,17 +497,6 @@ body {
 .site-occasion--january {
   --site-bg: #fbf7ee;
   --paper: #fbf7ee;
-  background:
-    radial-gradient(ellipse at 12% 8%, rgba(255, 153, 51, 0.14), transparent 42%),
-    radial-gradient(ellipse at 88% 18%, rgba(19, 136, 8, 0.12), transparent 44%),
-    linear-gradient(180deg, #ff9933 0%, #ffd9a8 22%, #fffdf8 46%, #ffffff 54%, #e7f4e0 78%, #138808 100%) !important;
-  background-size: 100% 100%, 100% 100%, 100% 220% !important;
-  background-repeat: no-repeat, no-repeat, no-repeat !important;
-  animation: january-flag-wave 16s ease-in-out infinite alternate;
-}
-@keyframes january-flag-wave {
-  from { background-position: 0 0, 0 0, 0 8%; }
-  to { background-position: 0 0, 0 0, 0 92%; }
 }
 .site-occasion--january > main > div { background: transparent !important; }
 .site-occasion--january .home-navbar { background: linear-gradient(115deg, rgba(230, 133, 32, .96), rgba(19, 136, 8, .92)); border-color: rgba(255, 255, 255, .28); }
@@ -510,8 +511,3 @@ body {
 .site-occasion--january .suviksha-card,
 .site-occasion--january .attraction-card,
 .site-occasion--january .attractions-pair-shell { background: rgba(255, 253, 248, 0.92) !important; box-shadow: 0 16px 40px rgba(15, 60, 30, 0.18) !important; }
-.site-occasion--january footer { background: linear-gradient(155deg, #0f5e1f 0%, #138808 55%, #b35a12 100%) !important; }
-
-@media (prefers-reduced-motion: reduce) {
-  .site-occasion--january { animation: none !important; }
-}

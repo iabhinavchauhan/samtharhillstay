@@ -12,6 +12,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from './AuthContext.js';
 
+function formatDateTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}, ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export default function InquiriesManager() {
   const { token } = useAuth();
   const [inquiries, setInquiries] = useState([]);
@@ -152,7 +159,7 @@ export default function InquiriesManager() {
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] text-white/40 flex items-center gap-1">
                     <Clock className="w-3 h-3" />
-                    {new Date(inq.created_at).toLocaleString()}
+                    {formatDateTime(inq.created_at)}
                   </span>
                   <button
                     type="button"
@@ -216,7 +223,7 @@ export default function InquiriesManager() {
                           </button>
                         </div>
                         <span className="text-[10px] text-white/40 mt-1 block">
-                          {new Date(note.created_at).toLocaleString()}
+                          {formatDateTime(note.created_at)}
                         </span>
                       </li>
                     ))}
