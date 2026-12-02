@@ -8,17 +8,12 @@ export default function GalleryLightbox({ open, onClose, title, media = [] }) {
     [media]
   )
   const [index, setIndex] = useState(0)
-  const [wasOpen, setWasOpen] = useState(open)
-
-  if (open !== wasOpen) {
-    setWasOpen(open)
-    if (open) setIndex(0)
-  }
-
   const total = items.length
+
   const goPrev = useCallback(() => {
     setIndex((current) => (total ? (current - 1 + total) % total : 0))
   }, [total])
+
   const goNext = useCallback(() => {
     setIndex((current) => (total ? (current + 1) % total : 0))
   }, [total])
@@ -41,6 +36,8 @@ export default function GalleryLightbox({ open, onClose, title, media = [] }) {
   if (!open || !total) return null
 
   const current = items[index]
+  if (!current) return null
+
   const embedUrl = current.type === 'video' ? getVideoEmbedUrl(current.url) : ''
   const mediaUrl = resolveImage(current.url, `gallery-${index}`)
 
@@ -75,7 +72,13 @@ export default function GalleryLightbox({ open, onClose, title, media = [] }) {
             <video src={mediaUrl} controls playsInline autoPlay className="gallery-lightbox-media" />
           )
         ) : (
-          <img src={mediaUrl} alt={`${title || 'Photo'} ${index + 1}`} className="gallery-lightbox-media" />
+          <img
+            src={mediaUrl}
+            alt={`${title || 'Photo'} ${index + 1}`}
+            className="gallery-lightbox-media"
+            loading="lazy"
+            decoding="async"
+          />
         )}
       </div>
 
