@@ -591,3 +591,66 @@ body {
 /* Subtle rose accents for active + hover navigation states */
 .site-occasion--valentine .home-navbar a[aria-current="location"] { background: rgba(217, 135, 155, .22) !important; color: #FFFFFF !important; }
 .site-occasion--valentine .home-navbar nav a:hover { color: #F7E6E9 !important; }
+
+/* Valentine footer hearts — 100 scattered + 1 central glowing blinking heart (valentine theme only; text/layout untouched) */
+.site-occasion--valentine footer {
+  position: relative;
+  background-image:
+    radial-gradient(circle at 6% 8%, rgba(112, 29, 53, 0.12), transparent 30%),
+    radial-gradient(circle at 94% 12%, rgba(217, 135, 155, 0.10), transparent 28%),
+    radial-gradient(circle at 12% 92%, rgba(112, 29, 53, 0.09), transparent 26%),
+    radial-gradient(circle at 88% 88%, rgba(217, 135, 155, 0.09), transparent 24%);
+}
+.site-occasion--valentine .valentine-hearts-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+.site-occasion--valentine .valentine-heart {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.5;
+  width: auto;
+  height: auto;
+  animation: valentine-heart-float ease-in-out infinite alternate;
+}
+.site-occasion--valentine .valentine-heart svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.site-occasion--valentine .valentine-heart-center-neon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100px;
+  height: 100px;
+  z-index: 1;
+  pointer-events: none;
+  animation: valentine-heart-neon 2.6s ease-in-out infinite;
+}
+.site-occasion--valentine .valentine-heart-center-neon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 14px rgba(232, 182, 192, 0.6));
+}
+@keyframes valentine-heart-float {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(10px, -14px); }
+}
+@keyframes valentine-heart-neon {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.9;
+    filter: drop-shadow(0 0 16px rgba(232, 182, 192, 0.55));
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.14);
+    opacity: 1;
+    filter: drop-shadow(0 0 28px rgba(232, 182, 192, 0.85));
+  }
+}

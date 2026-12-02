@@ -6,6 +6,40 @@ export default function Footer() {
   const footer = siteData?.footer || {}
   const contact = siteData?.contact || {}
   const nav = siteData?.navigation || {}
+  const occasionTheme = siteData?.theme?.occasionTheme || 'default'
+  const isValentine = occasionTheme === 'valentine'
+
+  const heartColors = ['#D9879B', '#701D35', '#E8B6C0']
+  const heartPath =
+    'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+  const valentineHearts = isValentine
+    ? Array.from({ length: 70 }, (_, i) => {
+        const x = (i * 37 + 11) % 100
+        const y = (i * 53 + 7) % 100
+        const size = 8 + (i * 3) % 16
+        const delay = (i * 0.21) % 22
+        const color = heartColors[i % 3]
+        return (
+          <div
+            key={i}
+            className="valentine-heart"
+            style={{
+              left: `${x}%`,
+              top: `${y}%`,
+              width: `${size}px`,
+              height: `${size}px`,
+              animationDelay: `${delay}s`,
+              animationDuration: `${18 + (i % 12)}s`,
+            }}
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d={heartPath} />
+            </svg>
+          </div>
+        )
+      })
+    : null
 
   const defaultExploreLinks = [
     { label: 'Home', href: '/#home' },
@@ -30,6 +64,16 @@ export default function Footer() {
 
   return (
     <footer className="relative overflow-hidden bg-[#10281e] px-5 py-14 text-[#e9e7d9] sm:px-8 sm:py-16">
+      {isValentine && (
+        <div className="valentine-hearts-container" aria-hidden="true">
+          {valentineHearts}
+          <div className="valentine-heart-center-neon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#E8B6C0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d={heartPath} />
+            </svg>
+          </div>
+        </div>
+      )}
       <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[#d2b45f]/[.07] blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 left-[28%] h-80 w-80 rounded-full bg-[#78a486]/[.08] blur-3xl" />
       <div className="relative mx-auto max-w-[1240px]">
