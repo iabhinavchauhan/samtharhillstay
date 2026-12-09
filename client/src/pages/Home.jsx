@@ -1060,7 +1060,7 @@ export default function Home() {
                   📞 &nbsp;{contactData.phone}
                 </a>
                 <a href={`mailto:${contactData.email}`} className="block text-white/65 text-xs transition hover:text-[#e2c96f]">✉ &nbsp;{contactData.email}</a>
-                <a href="https://maps.app.goo.gl/1TWeggLGAtZJiLgV8?g_st=aw" target="_blank" rel="noreferrer" className="block text-white/65 text-xs transition hover:text-[#e2c96f]">📍 &nbsp;Lake Gaon, Samthar, Kalimpong, West Bengal</a>
+                <a href="https://www.google.com/maps/search/?api=1&query=26.976279%2C88.511407" target="_blank" rel="noreferrer" className="block text-white/65 text-xs transition hover:text-[#e2c96f]">📍 &nbsp;Lake Gaon, Samthar, Kalimpong, West Bengal</a>
                 <div className="overflow-hidden rounded-2xl border border-white/15">
                   <iframe
                     title="Map to Lake Gaon, Samthar, Kalimpong, West Bengal"

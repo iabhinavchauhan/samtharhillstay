@@ -134,7 +134,7 @@ export default function Footer() {
                 {contact.phone || '+91 98046 00910'}
               </a>
               <a
-                href="https://maps.app.goo.gl/1TWeggLGAtZJiLgV8?g_st=aw"
+                href="https://www.google.com/maps/search/?api=1&query=26.976279%2C88.511407"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Open Samthar Hillstay location in Google Maps"
