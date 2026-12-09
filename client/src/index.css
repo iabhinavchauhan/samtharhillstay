@@ -654,3 +654,7 @@ body {
     filter: drop-shadow(0 0 28px rgba(232, 182, 192, 0.85));
   }
 }
+.viewer-readonly :is(button, input, textarea, select) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

@@ -75,7 +75,7 @@ export default function UserManagement() {
   };
 
   const handleDeleteUser = async (id, username) => {
-    if (!window.confirm(`Are you sure you want to delete administrator "${username}"?`)) return;
+    if (!window.confirm(`Are you sure you want to delete user "${username}"?`)) return;
 
     try {
       const res = await apiFetch(`/api/admin/users/${id}`, {
@@ -136,7 +136,7 @@ export default function UserManagement() {
             User & Admin Management
           </h2>
           <p className="text-xs text-white/60 mt-1">
-            Manage authorized administrators, editors, and roles with full access controls.
+            Manage authorized administrators, editors, viewers, and their access levels.
           </p>
         </div>
 
@@ -152,7 +152,7 @@ export default function UserManagement() {
             className="px-4 py-2.5 bg-[#caa34b] hover:bg-[#d8b85e] text-[#10281e] font-semibold text-xs rounded-xl flex items-center gap-2 transition shadow-md"
           >
             <UserPlus className="w-4 h-4" />
-            Add New Admin / Editor
+            Add Admin / Editor / Viewer
           </button>
         </div>
       </div>
@@ -202,7 +202,9 @@ export default function UserManagement() {
                       className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                         u.role === 'admin'
                           ? 'bg-[#caa34b]/20 text-[#caa34b] border border-[#caa34b]/40'
-                          : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                          : u.role === 'viewer'
+                            ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                            : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                       }`}
                     >
                       {u.role}
@@ -237,7 +239,7 @@ export default function UserManagement() {
           <div className="bg-[#10281e] border border-white/15 rounded-3xl w-full max-w-md p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
               <UserPlus className="w-5 h-5 text-[#caa34b]" />
-              Create Administrator / Editor
+              Create Administrator / Editor / Viewer
             </h3>
 
             <form onSubmit={handleAddUser} className="space-y-4">
@@ -287,6 +289,7 @@ export default function UserManagement() {
                 >
                   <option value="admin">Administrator (Full Control)</option>
                   <option value="editor">Editor (Content & Media Management)</option>
+                  <option value="viewer">Viewer (Read Only)</option>
                 </select>
               </div>
 

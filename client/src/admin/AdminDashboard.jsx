@@ -38,6 +38,7 @@ import BookingsManager from './BookingsManager';
 
 export default function AdminDashboard() {
   const { user, token, logout, isAuthenticated, loading: authLoading } = useAuth();
+  const isViewer = user?.role === 'viewer';
 
   const [activeTab, setActiveTab] = useState('overview');
   const [content, setContent] = useState(null);
@@ -205,23 +206,27 @@ export default function AdminDashboard() {
             <span className="hidden sm:inline">Live Preview</span>
           </button>
 
-          <button
-            onClick={handleSaveDraft}
-            disabled={isSaving}
-            className="px-3 sm:px-3.5 py-1.5 bg-white/10 hover:bg-white/15 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition disabled:opacity-50"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{isSaving ? 'Saving...' : 'Save Draft'}</span>
-          </button>
+          {!isViewer && (
+            <>
+              <button
+                onClick={handleSaveDraft}
+                disabled={isSaving}
+                className="px-3 sm:px-3.5 py-1.5 bg-white/10 hover:bg-white/15 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition disabled:opacity-50"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{isSaving ? 'Saving...' : 'Save Draft'}</span>
+              </button>
 
-          <button
-            onClick={handlePublish}
-            disabled={isPublishing}
-            className="px-3.5 sm:px-4 py-1.5 bg-[#caa34b] hover:bg-[#d8b85e] active:scale-95 text-[#10281e] text-xs font-bold rounded-xl flex items-center gap-1.5 transition shadow-lg disabled:opacity-50"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>{isPublishing ? 'Publishing...' : 'Publish Live'}</span>
-          </button>
+              <button
+                onClick={handlePublish}
+                disabled={isPublishing}
+                className="px-3.5 sm:px-4 py-1.5 bg-[#caa34b] hover:bg-[#d8b85e] active:scale-95 text-[#10281e] text-xs font-bold rounded-xl flex items-center gap-1.5 transition shadow-lg disabled:opacity-50"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>{isPublishing ? 'Publishing...' : 'Publish Live'}</span>
+              </button>
+            </>
+          )}
 
           <div className="h-6 w-px bg-white/10 mx-1 hidden sm:block" />
 
@@ -300,6 +305,12 @@ export default function AdminDashboard() {
         {/* Content View Container */}
         <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#050d09] p-4 sm:p-8">
           <div className="max-w-6xl mx-auto">
+            {isViewer && (
+              <div className="mb-5 rounded-xl border border-[#caa34b]/30 bg-[#caa34b]/10 px-4 py-3 text-xs text-[#e8d39e]" role="status">
+                Viewer access: you can view this information, but cannot make or publish changes.
+              </div>
+            )}
+            <div className={isViewer ? 'viewer-readonly' : undefined} inert={isViewer}>
             {activeTab === 'reviews' ? (
               <ReviewsManager />
             ) : activeTab === 'bookings' ? (
@@ -316,13 +327,15 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-br from-[#10281e] to-[#0a1711] p-6 sm:p-8 rounded-3xl border border-white/10 relative overflow-hidden">
                       <div className="relative z-10 max-w-2xl space-y-2">
                         <span className="text-xs font-bold uppercase tracking-widest text-[#caa34b]">
-                          Live Control Center
+                          {isViewer ? 'Live Website Overview' : 'Live Control Center'}
                         </span>
                         <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-wide">
                           Welcome, {user?.name || user?.username}
                         </h1>
                         <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-                          You have complete administrative authority over every editable element across the Samthar website. Make edits, preview changes in desktop/mobile modes, and publish them instantly without touching code.
+                          {isViewer
+                            ? 'You have read-only access to website content and management information. Editing and publishing are disabled.'
+                            : 'You have complete administrative authority over every editable element across the Samthar website. Make edits, preview changes in desktop/mobile modes, and publish them instantly without touching code.'}
                         </p>
 
                         <div className="pt-4 flex flex-wrap gap-3">
@@ -486,6 +499,7 @@ export default function AdminDashboard() {
               </>
             ) : null}
           </div>
+          </div>
         </main>
       </div>
 
@@ -493,7 +507,7 @@ export default function AdminDashboard() {
       <LivePreviewModal
         isOpen={previewOpen}
         onClose={() => setPreviewOpen(false)}
-        onPublish={handlePublish}
+        onPublish={isViewer ? undefined : handlePublish}
       />
 
       {/* Toast Notification */}

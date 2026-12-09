@@ -234,6 +234,13 @@ export function requireAdminRole(req, res, next) {
   next();
 }
 
+export function requireWritableRole(req, res, next) {
+  if (!['admin', 'editor'].includes(req.user?.role)) {
+    return res.status(403).json({ error: 'Viewer access is read-only.' });
+  }
+  next();
+}
+
 // User Customer Authentication Middleware
 export function authenticateUser(req, res, next) {
   const authHeader = req.headers['authorization'];
@@ -1002,7 +1009,7 @@ app.get('/api/payments', authenticateUser, async (req, res) => {
 // -------------------------------------------------------------
 // ADMIN: BOOKED HOMESTAYS (all users' bookings + payment info)
 // -------------------------------------------------------------
-app.get('/api/admin/bookings', authenticateToken, requireAdminRole, async (req, res) => {
+app.get('/api/admin/bookings', authenticateToken, async (req, res) => {
   try {
     const bookings = await Booking.find().sort({ created_at: -1 }).lean();
     const payments = await Payment.find().lean();
@@ -1235,7 +1242,7 @@ app.get('/api/auth/me', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/admin/account/password', authenticateToken, async (req, res) => {
+app.post('/api/admin/account/password', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const currentPassword = String(req.body.currentPassword || '');
     const newPassword = String(req.body.newPassword || '');
@@ -1304,7 +1311,7 @@ app.get('/api/admin/content/draft', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/admin/content/draft', authenticateToken, async (req, res) => {
+app.post('/api/admin/content/draft', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const { data } = req.body;
     if (!data || typeof data !== 'object') {
@@ -1324,7 +1331,7 @@ app.post('/api/admin/content/draft', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/admin/content/publish', authenticateToken, async (req, res) => {
+app.post('/api/admin/content/publish', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const { data, note } = req.body;
     let contentToPublish = data;
@@ -1384,7 +1391,7 @@ app.get('/api/admin/revisions', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/admin/revisions/:id/restore', authenticateToken, async (req, res) => {
+app.post('/api/admin/revisions/:id/restore', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const revision = await Revision.findById(req.params.id);
     if (!revision || !revision.data) {
@@ -1413,7 +1420,7 @@ app.post('/api/admin/revisions/:id/restore', authenticateToken, async (req, res)
   }
 });
 
-app.post('/api/admin/content/reset-default', authenticateToken, async (req, res) => {
+app.post('/api/admin/content/reset-default', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const defaultData = getDefaultSiteData();
     await SiteContent.findOneAndUpdate({ id: 'published' }, { data: defaultData, updated_at: new Date(), updated_by: req.user.username });
@@ -1451,7 +1458,7 @@ app.get('/api/admin/backup', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/admin/restore-backup', authenticateToken, async (req, res) => {
+app.post('/api/admin/restore-backup', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const { backup } = req.body;
     if (!backup || !backup.published) {
@@ -1482,7 +1489,7 @@ app.get('/api/admin/media', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/admin/media/upload', authenticateToken, upload.single('file'), async (req, res) => {
+app.post('/api/admin/media/upload', authenticateToken, requireWritableRole, upload.single('file'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded.' });
@@ -1517,7 +1524,7 @@ app.post('/api/admin/media/upload', authenticateToken, upload.single('file'), as
   }
 });
 
-app.post('/api/admin/homestay-gallery/upload', authenticateToken, homestayGalleryUpload.single('file'), async (req, res) => {
+app.post('/api/admin/homestay-gallery/upload', authenticateToken, requireWritableRole, homestayGalleryUpload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No media file uploaded.' });
 
@@ -1549,7 +1556,7 @@ app.post('/api/admin/homestay-gallery/upload', authenticateToken, homestayGaller
   }
 });
 
-app.delete('/api/admin/media/:id', authenticateToken, async (req, res) => {
+app.delete('/api/admin/media/:id', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const item = await Media.findById(req.params.id);
     if (!item) {
@@ -1592,8 +1599,8 @@ app.post('/api/admin/users', authenticateToken, requireAdminRole, async (req, re
     if (!username || !password) {
       return res.status(400).json({ error: 'Username and password are required.' });
     }
-    if (role && !['admin', 'editor'].includes(role)) {
-      return res.status(400).json({ error: 'Role must be admin or editor.' });
+    if (role && !['admin', 'editor', 'viewer'].includes(role)) {
+      return res.status(400).json({ error: 'Role must be admin, editor, or viewer.' });
     }
     if (String(password).length < 12 || String(password).length > 128) {
       return res.status(400).json({ error: 'Administrator passwords must be between 12 and 128 characters.' });
@@ -1645,7 +1652,7 @@ app.get('/api/admin/inquiries', authenticateToken, async (req, res) => {
   }
 });
 
-app.patch('/api/admin/inquiries/:id/note', authenticateToken, async (req, res) => {
+app.patch('/api/admin/inquiries/:id/note', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const note = String(req.body?.admin_note ?? '').slice(0, 2000);
     const updated = await ContactSubmission.findByIdAndUpdate(
@@ -1661,7 +1668,7 @@ app.patch('/api/admin/inquiries/:id/note', authenticateToken, async (req, res) =
   }
 });
 
-app.post('/api/admin/inquiries/:id/notes', authenticateToken, async (req, res) => {
+app.post('/api/admin/inquiries/:id/notes', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const text = String(req.body?.text ?? '').trim().slice(0, 2000);
     if (!text) return res.status(400).json({ error: 'Note text is required.' });
@@ -1687,7 +1694,7 @@ app.post('/api/admin/inquiries/:id/notes', authenticateToken, async (req, res) =
   }
 });
 
-app.delete('/api/admin/inquiries/:id/notes/:noteId', authenticateToken, async (req, res) => {
+app.delete('/api/admin/inquiries/:id/notes/:noteId', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const existing = await ContactSubmission.findById(req.params.id);
     if (!existing) return res.status(404).json({ error: 'Inquiry not found.' });
@@ -1707,7 +1714,7 @@ app.delete('/api/admin/inquiries/:id/notes/:noteId', authenticateToken, async (r
   }
 });
 
-app.delete('/api/admin/inquiries/:id', authenticateToken, async (req, res) => {
+app.delete('/api/admin/inquiries/:id', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const deleted = await ContactSubmission.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ error: 'Inquiry not found.' });
@@ -1727,7 +1734,7 @@ app.get('/api/admin/reviews', authenticateToken, async (req, res) => {
   }
 });
 
-app.delete('/api/admin/reviews/:id', authenticateToken, async (req, res) => {
+app.delete('/api/admin/reviews/:id', authenticateToken, requireWritableRole, async (req, res) => {
   try {
     const deleted = await GuestReview.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ error: 'Review not found.' });

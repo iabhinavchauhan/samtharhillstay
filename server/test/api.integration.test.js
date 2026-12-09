@@ -217,6 +217,76 @@ test('admin can create and remove an additional admin account', async () => {
   assert.equal(deleted.status, 200);
 });
 
+test('admin can create a viewer who can read admin data but cannot make changes', async () => {
+  const created = await fetch(`${origin}/api/admin/users`, {
+    method: 'POST',
+    headers: { ...adminHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'integration-viewer', password: 'Test-Only-Viewer-Password-2026!', role: 'viewer' })
+  });
+  assert.equal(created.status, 200);
+  const viewer = await created.json();
+
+  const login = await fetch(`${origin}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'integration-viewer', password: 'Test-Only-Viewer-Password-2026!' })
+  });
+  assert.equal(login.status, 200);
+  const { token } = await login.json();
+  const viewerHeaders = { Authorization: `Bearer ${token}` };
+
+  for (const endpoint of [
+    '/api/admin/content/draft',
+    '/api/admin/revisions',
+    '/api/admin/backup',
+    '/api/admin/media',
+    '/api/admin/inquiries',
+    '/api/admin/reviews',
+    '/api/admin/bookings'
+  ]) {
+    const response = await fetch(`${origin}${endpoint}`, { headers: viewerHeaders });
+    assert.equal(response.status, 200, `${endpoint} should be visible to viewers`);
+  }
+
+  const deniedWrites = [
+    { path: '/api/admin/content/draft', method: 'POST', body: { data: {} } },
+    { path: '/api/admin/content/publish', method: 'POST', body: { data: {} } },
+    { path: '/api/admin/account/password', method: 'POST', body: { currentPassword: 'anything', newPassword: 'Test-Only-Next-Password-2026!' } },
+    { path: '/api/admin/restore-backup', method: 'POST', body: { backup: { published: {} } } },
+    { path: '/api/admin/inquiries/example/note', method: 'PATCH', body: { admin_note: 'blocked' } },
+    { path: '/api/admin/inquiries/example/notes', method: 'POST', body: { text: 'blocked' } },
+    { path: '/api/admin/inquiries/example', method: 'DELETE' },
+    { path: '/api/admin/inquiries/example/notes/example-note', method: 'DELETE' },
+    { path: '/api/admin/reviews/example', method: 'DELETE' },
+    { path: '/api/admin/media/example', method: 'DELETE' },
+    { path: '/api/admin/users', method: 'GET' }
+  ];
+
+  for (const request of deniedWrites) {
+    const response = await fetch(`${origin}${request.path}`, {
+      method: request.method,
+      headers: {
+        ...viewerHeaders,
+        ...(request.body ? { 'Content-Type': 'application/json' } : {})
+      },
+      ...(request.body ? { body: JSON.stringify(request.body) } : {})
+    });
+    assert.equal(response.status, 403, `${request.method} ${request.path} should be forbidden to viewers`);
+  }
+
+  const deniedUpload = await fetch(`${origin}/api/admin/media/upload`, {
+    method: 'POST',
+    headers: viewerHeaders
+  });
+  assert.equal(deniedUpload.status, 403);
+
+  const deleted = await fetch(`${origin}/api/admin/users/${encodeURIComponent(viewer.id)}`, {
+    method: 'DELETE',
+    headers: adminHeaders()
+  });
+  assert.equal(deleted.status, 200);
+});
+
 test('super administrator account cannot be deleted or edited', async () => {
   const superAdmin = (await (await fetch(`${origin}/api/admin/users`, { headers: adminHeaders() })).json())
     .find((item) => item.username === 'admin');
