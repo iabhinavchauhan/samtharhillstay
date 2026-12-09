@@ -503,15 +503,10 @@ export default function Home() {
               const basePrice = Number(stay.priceStarting) || 0
               const hasDiscount = discount.enabled && discount.percent > 0
               const finalPrice = hasDiscount ? applyDiscount(basePrice, discount) : basePrice
-              // Struck-through "original" price: an admin-set originalPrice when
-              // provided, otherwise the pre-discount price when a discount is
-              // active, otherwise a nearby higher rounded amount.
               const configuredOriginal = Number(stay.originalPrice) || 0
-              const struckPrice = configuredOriginal > finalPrice
-                ? configuredOriginal
-                : hasDiscount
-                  ? basePrice
-                  : Math.ceil((basePrice * 1.3) / 10) * 10
+              const struckPrice = hasDiscount
+                ? (configuredOriginal > finalPrice ? configuredOriginal : basePrice)
+                : 0
               return (
               <article key={stay.slug || stay.name || index} className="stay-card group">
                 <div className="stay-visual">
@@ -534,7 +529,7 @@ export default function Home() {
                       <div className="flex flex-col items-end">
                         {basePrice > 0 && (
                           <span className="flex items-center gap-1 rounded-full bg-[#10281e] px-3 py-1 text-xs font-bold text-white">
-                            {struckPrice > finalPrice && (
+                            {hasDiscount && struckPrice > finalPrice && (
                               <span className="text-[10px] font-medium text-white/60 line-through">{formatPrice(struckPrice)}</span>
                             )}
                             <span>{formatPrice(finalPrice)}</span>
