@@ -5,10 +5,13 @@ import { apiFetch } from '../utils/api'
 import { formatPrice, applyDiscount } from '../utils/currency'
 import { resolveImage, responsiveUnsplashImage, responsiveUnsplashSrcSet } from '../utils/resolveImage'
 import { homestays as defaultHomestays } from '../data/resortData'
+import { socialLinks } from '../data/siteContact'
 import HomestayImage from '../components/HomestayImage'
 import GalleryLightbox from '../components/GalleryLightbox'
+import SocialLinks from '../components/SocialLinks'
 import { occasionThemeClass, siteOccasionClass } from '../utils/occasionThemes'
 import { Car, MapPin, Mountain, HeartHandshake, Route, Leaf, Users, PawPrint, Droplets } from 'lucide-react'
+import { FaWhatsapp } from 'react-icons/fa'
 
 function compressReviewPhoto(file) {
   return new Promise((resolve, reject) => {
@@ -1038,16 +1041,26 @@ export default function Home() {
               <p className="mt-2 text-xs leading-5 text-white/65">
                 {contactSection.assistantDescription}
               </p>
-              <a href={contactData.whatsappLink} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#caa34b] hover:underline">
-                <img aria-hidden="true" src="/whatsapp-logo.svg" alt="" className="h-5 w-5 shrink-0" />
-                {contactSection.whatsappText} →
-              </a>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <SocialLinks
+                  facebookUrl={contactData.facebookLink || socialLinks.facebook}
+                  instagramUrl={contactData.instagramLink || socialLinks.instagram}
+                  className="gap-2"
+                  boxed
+                />
+                <a href={contactData.whatsappLink} target="_blank" rel="noreferrer" className="inline-flex h-9 shrink-0 items-center gap-3 text-xs font-bold text-[#caa34b] hover:underline">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[.07] text-[#D8B85E]">
+                    <FaWhatsapp aria-hidden="true" className="h-4 w-4" />
+                  </span>
+                  {contactSection.whatsappText} →
+                </a>
+              </div>
               <div className="mt-6 space-y-3 text-sm">
                 <a href={`tel:${contactData.phoneLink || contactData.phone}`} className="block text-white/85 hover:text-[#e2c96f]">
                   📞 &nbsp;{contactData.phone}
                 </a>
                 <a href={`mailto:${contactData.email}`} className="block text-white/65 text-xs transition hover:text-[#e2c96f]">✉ &nbsp;{contactData.email}</a>
-                <a href="https://www.google.com/maps/search/?api=1&query=26.976279%2C88.511407" target="_blank" rel="noreferrer" className="block text-white/65 text-xs transition hover:text-[#e2c96f]">📍 &nbsp;Lake Gaon, Samthar, Kalimpong, West Bengal</a>
+                <a href="https://maps.app.goo.gl/1TWeggLGAtZJiLgV8?g_st=aw" target="_blank" rel="noreferrer" className="block text-white/65 text-xs transition hover:text-[#e2c96f]">📍 &nbsp;Lake Gaon, Samthar, Kalimpong, West Bengal</a>
                 <div className="overflow-hidden rounded-2xl border border-white/15">
                   <iframe
                     title="Map to Lake Gaon, Samthar, Kalimpong, West Bengal"

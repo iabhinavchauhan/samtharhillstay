@@ -1,5 +1,7 @@
 import { useContext } from 'react'
 import { ResortContext } from '../context/ResortContext.js'
+import { socialLinks } from '../data/siteContact.js'
+import SocialLinks from './SocialLinks'
 
 export default function Footer() {
   const { siteData } = useContext(ResortContext)
@@ -131,18 +133,30 @@ export default function Footer() {
                 </span>
                 {contact.phone || '+91 98046 00910'}
               </a>
-              <p className="flex items-center gap-3">
+              <a
+                href="https://maps.app.goo.gl/1TWeggLGAtZJiLgV8?g_st=aw"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Open Samthar Hillstay location in Google Maps"
+                className="footer-link flex items-center gap-3"
+              >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[.07] text-[#D8B85E]">
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
                 </span>
                 <span>{nav.logoText || 'Samthar'}<br /><span className="text-xs text-[#aeb9ae]">{contact.address || contact.location || 'Kalimpong, West Bengal'}</span></span>
-              </p>
+              </a>
               <a href={`mailto:${contact.email || 'stay@samtharhillstay.com'}`} className="footer-link flex items-center gap-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[.07] text-[#D8B85E]">
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
                 </span>
                 <span>Email<br /><span className="text-xs text-[#aeb9ae]">{contact.email || 'stay@samtharhillstay.com'}</span></span>
               </a>
+              <SocialLinks
+                facebookUrl={contact.facebookLink || socialLinks.facebook}
+                instagramUrl={contact.instagramLink || socialLinks.instagram}
+                className="pt-1"
+                showLabels
+              />
             </div>
           </div>
         </div>

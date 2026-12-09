@@ -874,6 +874,8 @@ export function getDefaultSiteData() {
       whatsappLink: 'https://wa.me/919804600910',
       email: 'stay@samtharhillstay.com',
       instagram: '@samthar',
+      facebookLink: 'https://www.facebook.com/share/1E45xH4yQ5/',
+      instagramLink: 'https://www.instagram.com/samtharhillstay?fqnt=MXE3Y25oOTE1cHlkdA==',
       location: 'Kalimpong District, West Bengal',
       address: 'Mairung, Kalimpong Hills, West Bengal 734301',
       brochureUrl: '/samthar-brochure.pdf'
