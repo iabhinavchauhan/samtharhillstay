@@ -31,7 +31,7 @@ export default function Footer() {
               width: `${size}px`,
               height: `${size}px`,
               animationDelay: `${delay}s`,
-              animationDuration: `${18 + (i % 12)}s`,
+              animationDuration: '18s',
             }}
             aria-hidden="true"
           >

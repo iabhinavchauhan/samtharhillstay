@@ -614,7 +614,7 @@ body {
   opacity: 0.5;
   width: auto;
   height: auto;
-  animation: valentine-heart-float ease-in-out infinite alternate;
+  animation: valentine-heart-rain linear infinite;
 }
 .site-occasion--valentine .valentine-heart svg {
   width: 100%;
@@ -638,9 +638,10 @@ body {
   display: block;
   filter: drop-shadow(0 0 14px rgba(232, 182, 192, 0.6));
 }
-@keyframes valentine-heart-float {
-  0% { transform: translate(0, 0); }
-  100% { transform: translate(10px, -14px); }
+@keyframes valentine-heart-rain {
+  0% { transform: translateY(-8px); opacity: 0; }
+  18%, 72% { opacity: 0.5; }
+  100% { transform: translateY(220px); opacity: 0; }
 }
 @keyframes valentine-heart-neon {
   0%, 100% {
@@ -652,6 +653,11 @@ body {
     transform: translate(-50%, -50%) scale(1.14);
     opacity: 1;
     filter: drop-shadow(0 0 28px rgba(232, 182, 192, 0.85));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-occasion--valentine .valentine-heart {
+    animation: none;
   }
 }
 .viewer-readonly :is(button, input, textarea, select) {
