@@ -849,14 +849,14 @@ export default function Home() {
                     decoding="async"
                     className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute inset-0 bg-gradient-to-b from-[#10281e]/55 via-[#10281e]/25 to-[#10281e]/85" />
-                  <span className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/60 bg-[#10281e]/45 text-xs font-bold tracking-wide text-white backdrop-blur-sm">
-                      {String(idx + 1).padStart(2, '0')}
+                  <span className="absolute inset-0 bg-gradient-to-b from-[#10281e]/65 via-[#10281e]/35 to-[#10281e]/95" />
+                  <span className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/60 bg-[#10281e]/45 text-xs font-bold tracking-wide text-white">
+                    {String(idx + 1).padStart(2, '0')}
                   </span>
                   <div className="relative z-10 flex flex-1 items-center justify-center py-6 text-center">
                     <h3 className="display-font text-2xl font-semibold leading-tight text-white drop-shadow-md sm:text-3xl">{item.title}</h3>
                   </div>
-                  <p className="relative z-10 mt-auto text-center text-sm leading-6 text-white/90 drop-shadow-sm">
+                  <p className="relative z-10 mt-auto text-center text-sm leading-6 text-white drop-shadow-sm">
                     {item.description || (item.type ? `${item.type} moments from our hillside stays.` : 'A glimpse of life in the hills.')}
                   </p>
                 </button>
