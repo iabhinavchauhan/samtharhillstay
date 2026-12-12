@@ -31,7 +31,25 @@ function logResponseProblem(endpoint, status, contentType, body, reason) {
   })
 }
 
+function isViewerAdminWrite(endpoint, options) {
+  const method = String(options?.method || 'GET').toUpperCase()
+  if (!endpoint.startsWith('/api/admin/') || ['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    return false
+  }
+
+  try {
+    return JSON.parse(localStorage.getItem('samthar_admin_user') || 'null')?.role === 'viewer'
+  } catch (error) {
+    console.warn('[API] Could not verify the saved admin role for read-only access:', error)
+    return false
+  }
+}
+
 export async function apiFetch(endpoint, options) {
+  if (isViewerAdminWrite(endpoint, options)) {
+    throw new Error('Viewer access is read-only.')
+  }
+
   let url
   try {
     url = resolveApiUrl(endpoint)

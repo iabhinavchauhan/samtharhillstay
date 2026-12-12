@@ -136,6 +136,27 @@ export const heroSlides = homestays.map((homestay) => ({
   image: homestay.mainImage,
 }))
 
+export const defaultDestinations = {
+  visible: true,
+  items: [
+    { name: 'Darjeeling', desc: 'Tea country, heritage streets and Himalayan panoramas make this a rewarding day out.', image: 'https://thepinegetaways.com/images/destinations/darjeeling.jpg', tags: ['Tea gardens', 'Himalayan views', 'Heritage'] },
+    { name: 'Sikkim', desc: 'Travel towards monasteries, high mountain scenery and a distinct local culture.', image: 'https://thepinegetaways.com/images/destinations/sikkim.jpg', tags: ['Monasteries', 'Local culture', 'Mountain roads'] },
+    { name: 'Silk Route', desc: 'Follow a historic mountain road through cloud-level villages and expansive views.', image: 'https://thepinegetaways.com/images/destinations/silk-route.jpg', tags: ['Scenic drives', 'Adventure', 'Nature'] },
+  ],
+}
+
+export const defaultExperiences = {
+  visible: true,
+  heading: 'Curated Hill Experiences',
+  subheading: 'Moments to remember across forests, tea gardens, and mountain trails.',
+  items: [
+    { number: '01', title: 'Mountain mornings', desc: 'Take in the shifting clouds with a cup of tea and a view from the porch.', image: 'https://thepinegetaways.com/images/gallery/experiences-couple-sunrise.jpg', alt: 'Sunrise over the mountains' },
+    { number: '02', title: 'Nature escapes', desc: 'Find pine trails, waterfalls and quiet village walks close to your stay.', image: 'https://thepinegetaways.com/images/gallery/views-changey-falls.jpg', alt: 'Changey Falls among the hills' },
+    { number: '03', title: 'Scenic photography', desc: 'Catch prayer flags, terraced hills and changing light across the mountains.', image: 'https://thepinegetaways.com/images/gallery/views-kanchenjunga.jpg', alt: 'Kanchenjunga mountain view' },
+    { number: '04', title: 'Local food', desc: 'Share fresh, home-cooked meals shaped by the ingredients and recipes of the hills.', image: 'https://thepinegetaways.com/images/gallery/food-generous-spread.jpg', alt: 'A spread of home-cooked food' },
+  ],
+}
+
 export const featuredRooms = [
   {
     title: 'Forest Suite',

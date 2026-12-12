@@ -270,7 +270,7 @@ export default function Navbar() {
             href="/#contact"
             className="rounded-[10px] bg-[#D8B85E] px-3.5 py-2 text-[11px] font-semibold text-[#17291e] transition hover:bg-[#c9a94f]"
           >
-            {nav.ctaText || 'Book Your Stay'}
+            {nav.ctaText || 'Plan Your Stay'}
           </a>
         </div>
 
@@ -374,7 +374,7 @@ export default function Navbar() {
             className="col-span-2 rounded-[10px] bg-[#D8B85E] px-3 py-3 text-center text-sm font-semibold text-[#17291e]"
             onClick={() => setOpen(false)}
           >
-            {nav.ctaText || 'Book Your Stay'}
+            {nav.ctaText || 'Plan Your Stay'}
           </a>
 
           <a

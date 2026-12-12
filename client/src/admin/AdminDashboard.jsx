@@ -84,12 +84,14 @@ export default function AdminDashboard() {
 
   // Handle local content modifications
   const handleContentChange = (updated) => {
+    if (isViewer) return;
     setContent(updated);
     setHasUnsavedChanges(true);
   };
 
   // Save Draft to Server
   const handleSaveDraft = async () => {
+    if (isViewer) return;
     if (!content) return;
     setIsSaving(true);
     try {
@@ -115,6 +117,7 @@ export default function AdminDashboard() {
 
   // Publish to Live Website
   const handlePublish = async () => {
+    if (isViewer) return;
     if (!content) return;
     setIsPublishing(true);
     try {
@@ -168,7 +171,7 @@ export default function AdminDashboard() {
     { id: 'users', label: 'Admin Accounts', icon: Users },
     { id: 'revisions', label: 'Revisions & Backups', icon: History }
   ];
-  const visibleNavMenuItems = navMenuItems.filter((item) => user?.role === 'admin' || item.id !== 'users');
+  const visibleNavMenuItems = navMenuItems.filter((item) => user?.role !== 'editor' || item.id !== 'users');
 
   return (
     <div className="h-[100dvh] overflow-hidden bg-[#07130e] text-white flex flex-col font-sans">
@@ -206,27 +209,25 @@ export default function AdminDashboard() {
             <span className="hidden sm:inline">Live Preview</span>
           </button>
 
-          {!isViewer && (
-            <>
-              <button
-                onClick={handleSaveDraft}
-                disabled={isSaving}
-                className="px-3 sm:px-3.5 py-1.5 bg-white/10 hover:bg-white/15 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition disabled:opacity-50"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{isSaving ? 'Saving...' : 'Save Draft'}</span>
-              </button>
+          <button
+            onClick={handleSaveDraft}
+            disabled={isViewer || isSaving}
+            title={isViewer ? 'Viewer access is read-only' : undefined}
+            className="px-3 sm:px-3.5 py-1.5 bg-white/10 hover:bg-white/15 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{isSaving ? 'Saving...' : 'Save Draft'}</span>
+          </button>
 
-              <button
-                onClick={handlePublish}
-                disabled={isPublishing}
-                className="px-3.5 sm:px-4 py-1.5 bg-[#caa34b] hover:bg-[#d8b85e] active:scale-95 text-[#10281e] text-xs font-bold rounded-xl flex items-center gap-1.5 transition shadow-lg disabled:opacity-50"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>{isPublishing ? 'Publishing...' : 'Publish Live'}</span>
-              </button>
-            </>
-          )}
+          <button
+            onClick={handlePublish}
+            disabled={isViewer || isPublishing}
+            title={isViewer ? 'Viewer access is read-only' : undefined}
+            className="px-3.5 sm:px-4 py-1.5 bg-[#caa34b] hover:bg-[#d8b85e] active:scale-95 text-[#10281e] text-xs font-bold rounded-xl flex items-center gap-1.5 transition shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Send className="w-3.5 h-3.5" />
+            <span>{isPublishing ? 'Publishing...' : 'Publish Live'}</span>
+          </button>
 
           <div className="h-6 w-px bg-white/10 mx-1 hidden sm:block" />
 
@@ -307,10 +308,13 @@ export default function AdminDashboard() {
           <div className="max-w-6xl mx-auto">
             {isViewer && (
               <div className="mb-5 rounded-xl border border-[#caa34b]/30 bg-[#caa34b]/10 px-4 py-3 text-xs text-[#e8d39e]" role="status">
-                Viewer access: you can view this information, but cannot make or publish changes.
+                Viewer access: you can browse every section and preview the website, but cannot change or save anything.
               </div>
             )}
-            <div className={isViewer ? 'viewer-readonly' : undefined} inert={isViewer}>
+            <div
+              className={isViewer ? 'viewer-readonly' : undefined}
+              inert={isViewer && !['overview', 'homepage', 'homestays', 'theme', 'nav-footer'].includes(activeTab)}
+            >
             {activeTab === 'reviews' ? (
               <ReviewsManager />
             ) : activeTab === 'bookings' ? (
@@ -443,7 +447,7 @@ export default function AdminDashboard() {
 
                 {/* 2. HOMEPAGE BUILDER */}
                 {activeTab === 'homepage' && (
-                  <HomepageEditor content={content} publishedContent={publishedContent} onChange={handleContentChange} onNavigate={setActiveTab} />
+                  <HomepageEditor content={content} publishedContent={publishedContent} onChange={handleContentChange} onNavigate={setActiveTab} readOnly={isViewer} />
                 )}
 
                 {activeTab === 'blogs' && (
@@ -452,13 +456,14 @@ export default function AdminDashboard() {
 
                 {/* 3. HOMESTAYS & PRICING */}
                 {activeTab === 'homestays' && (
-                  <HomestayManager content={content} onChange={handleContentChange} />
+                  <HomestayManager content={content} onChange={handleContentChange} readOnly={isViewer} />
                 )}
 
                 {/* 6. THEME & COLORS */}
                 {activeTab === 'theme' && (
                   <ThemeCustomizer
                     theme={content.theme || {}}
+                    readOnly={isViewer}
                     onChange={(newTheme) => handleContentChange({ ...content, theme: newTheme })}
                     onReset={() => {
                       const defaultTheme = {
@@ -483,7 +488,7 @@ export default function AdminDashboard() {
 
                 {/* 8. NAV, FOOTER, SEO */}
                 {activeTab === 'nav-footer' && (
-                  <NavFooterSeoManager content={content} onChange={handleContentChange} />
+                  <NavFooterSeoManager content={content} onChange={handleContentChange} readOnly={isViewer} />
                 )}
 
                 {/* 9. INQUIRIES & LEADS */}
@@ -507,7 +512,8 @@ export default function AdminDashboard() {
       <LivePreviewModal
         isOpen={previewOpen}
         onClose={() => setPreviewOpen(false)}
-        onPublish={isViewer ? undefined : handlePublish}
+        onPublish={handlePublish}
+        readOnly={isViewer}
       />
 
       {/* Toast Notification */}

@@ -40,12 +40,16 @@ function completeHomestays(savedHomestays = []) {
     if (savedIndex === -1) return defaultStay;
     matchedSavedIndexes.add(savedIndex);
     const savedStay = savedHomestays[savedIndex];
-    return { ...defaultStay, ...savedStay, contact: { ...defaultStay.contact, ...savedStay.contact } };
+    const completedStay = { ...defaultStay, ...savedStay, contact: { ...defaultStay.contact, ...savedStay.contact } };
+    if (!savedStay.galleryCustomized && !savedStay.gallery?.length) {
+      completedStay.gallery = defaultStay.gallery || [];
+    }
+    return completedStay;
   });
   return [...completedDefaults, ...savedHomestays.filter((_, index) => !matchedSavedIndexes.has(index))];
 }
 
-export default function HomestayManager({ content, onChange }) {
+export default function HomestayManager({ content, onChange, readOnly = false }) {
   const { token } = useAuth();
   const contentRef = useRef(content);
   useEffect(() => {
@@ -76,6 +80,7 @@ export default function HomestayManager({ content, onChange }) {
       ...updated[stayIndex],
       [key]: val
     };
+    if (key === 'gallery') updated[stayIndex].galleryCustomized = true;
     onChange({ ...latestContent, homestays: updated, homestayDefaultsReconciled: true });
   };
 
@@ -88,7 +93,7 @@ export default function HomestayManager({ content, onChange }) {
       setGalleryError((prev) => ({ ...prev, [field]: 'Use a full http(s) URL or an uploaded /uploads/ path.' }));
       return;
     }
-    const item = galleryType[field] === 'video' ? { type: 'video', url } : url;
+    const item = (galleryType[field] || 'image') === 'video' ? { type: 'video', url } : url;
     updateStay(field, [...(currentStay[field] || []), item]);
     setGalleryUrl((prev) => ({ ...prev, [field]: '' }));
     setGalleryError((prev) => ({ ...prev, [field]: '' }));
@@ -118,6 +123,7 @@ export default function HomestayManager({ content, onChange }) {
         body: formData,
       });
       const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not upload this media file.');
       const item = isVideo ? { type: 'video', url: data.media.url } : data.media.url;
       const latestContent = contentRef.current;
       const latestHomestays = completeHomestays(latestContent.homestays || []);
@@ -177,13 +183,13 @@ export default function HomestayManager({ content, onChange }) {
 
       <div className="grid gap-3 rounded-xl border border-white/10 bg-[#0a1711] p-4 md:grid-cols-[150px_minmax(0,1fr)_auto_auto] md:items-end">
         <label className="block text-xs font-semibold text-white/70">Media type
-          <select value={galleryType[field]} onChange={(e) => setGalleryType((prev) => ({ ...prev, [field]: e.target.value }))} className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#10281e] px-3 py-2.5 text-xs text-white">
+          <select value={galleryType[field] || 'image'} onChange={(e) => setGalleryType((prev) => ({ ...prev, [field]: e.target.value }))} className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#10281e] px-3 py-2.5 text-xs text-white">
             <option value="image">Photo</option>
             <option value="video">Video</option>
           </select>
         </label>
         <label className="block text-xs font-semibold text-white/70">Media URL
-          <input value={galleryUrl[field]} onChange={(e) => setGalleryUrl((prev) => ({ ...prev, [field]: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addGalleryUrl(field); } }} placeholder={galleryType[field] === 'video' ? 'MP4, YouTube, or Vimeo URL' : 'Image URL'} className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#10281e] px-3 py-2.5 text-xs text-white placeholder:text-white/35" />
+          <input value={galleryUrl[field] || ''} onChange={(e) => setGalleryUrl((prev) => ({ ...prev, [field]: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addGalleryUrl(field); } }} placeholder={(galleryType[field] || 'image') === 'video' ? 'MP4, YouTube, or Vimeo URL' : 'Image URL'} className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#10281e] px-3 py-2.5 text-xs text-white placeholder:text-white/35" />
         </label>
         <button type="button" onClick={() => addGalleryUrl(field)} disabled={!(galleryUrl[field] || '').trim()} className="inline-flex items-center justify-center gap-2 rounded-lg bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40">
           <Link2 className="h-3.5 w-3.5" />Add URL
@@ -296,15 +302,19 @@ export default function HomestayManager({ content, onChange }) {
 
   return (
     <div className="space-y-6">
+      <fieldset disabled={readOnly} className="min-w-0 space-y-6 border-0 p-0">
+        <legend className="sr-only">Homestay editing controls</legend>
       {/* Header */}
       <div className="bg-[#10281e] p-5 rounded-2xl border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
             <Building2 className="w-5 h-5 text-[#caa34b]" />
-            Homestays & Offerings Management
+            {readOnly ? 'Homestays & Offerings' : 'Homestays & Offerings Management'}
           </h2>
           <p className="text-xs text-white/60 mt-1">
-            Manage homestay listings, descriptions, room categories, pricing, and photo galleries.
+            {readOnly
+              ? 'Browse homestay listings, descriptions, room categories, pricing, and photo galleries.'
+              : 'Manage homestay listings, descriptions, room categories, pricing, and photo galleries.'}
           </p>
         </div>
 
@@ -419,6 +429,7 @@ export default function HomestayManager({ content, onChange }) {
           </div>
         </div>
       </div>
+      </fieldset>
 
       {/* Selector Tabs */}
       <div className="flex flex-wrap gap-2">
@@ -441,11 +452,13 @@ export default function HomestayManager({ content, onChange }) {
       </div>
 
       {currentStay && (
+        <fieldset disabled={readOnly} className="min-w-0 border-0 p-0">
+          <legend className="sr-only">Homestay details</legend>
         <div className="bg-[#10281e] p-6 rounded-2xl border border-white/10 space-y-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <span>Editing: {currentStay.name}</span>
+                <span>{readOnly ? 'Viewing' : 'Editing'}: {currentStay.name}</span>
                 <span className="text-[10px] bg-[#caa34b]/20 text-[#caa34b] px-2 py-0.5 rounded-full border border-[#caa34b]/40">
                   {currentStay.badge || 'Featured'}
                 </span>
@@ -751,53 +764,54 @@ export default function HomestayManager({ content, onChange }) {
 
             <div className="space-y-3">
               {(currentStay.rooms || []).map((room, rIdx) => (
-                <div key={rIdx} className="p-4 bg-[#0a1711] rounded-xl border border-white/10 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  <div className="flex-1 space-y-2 w-full">
-                    <input
-                      type="text"
-                      value={room.name}
-                      onChange={(e) => updateRoom(rIdx, 'name', e.target.value)}
-                      placeholder="Room Name"
-                      className="w-full bg-[#10281e] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white font-bold"
-                    />
-                    <input
-                      type="text"
-                      value={room.description}
-                      onChange={(e) => updateRoom(rIdx, 'description', e.target.value)}
-                      placeholder="Room Description"
-                      className="w-full bg-[#10281e] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white/70"
-                    />
-                  </div>
-
-                  <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-[#caa34b] font-bold">
-                        {CURRENCY_SYMBOL}
-                      </span>
+                <div key={room.name || rIdx} className="space-y-4 rounded-xl border border-white/10 bg-[#0a1711] p-4">
+                  <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                    <div className="w-full flex-1 space-y-2">
                       <input
-                        type="number"
-                        value={room.price}
-                        onChange={(e) => updateRoom(rIdx, 'price', parseFloat(e.target.value) || 0)}
-                        className="w-24 bg-[#10281e] border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white font-bold text-center"
+                        type="text"
+                        value={room.name || ''}
+                        onChange={(e) => updateRoom(rIdx, 'name', e.target.value)}
+                        placeholder="Room Name"
+                        className="w-full rounded-lg border border-white/10 bg-[#10281e] px-3 py-1.5 text-xs font-bold text-white"
+                      />
+                      <input
+                        type="text"
+                        value={room.description || ''}
+                        onChange={(e) => updateRoom(rIdx, 'description', e.target.value)}
+                        placeholder="Room Description"
+                        className="w-full rounded-lg border border-white/10 bg-[#10281e] px-3 py-1.5 text-xs text-white/70"
                       />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => deleteRoom(rIdx)}
-                      className="p-1.5 text-red-400 hover:text-red-300 rounded"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-[#caa34b]">{CURRENCY_SYMBOL}</span>
+                        <input
+                          type="number"
+                          value={room.price || 0}
+                          onChange={(e) => updateRoom(rIdx, 'price', parseFloat(e.target.value) || 0)}
+                          className="w-24 rounded-lg border border-white/10 bg-[#10281e] px-2 py-1.5 text-center text-xs font-bold text-white"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => deleteRoom(rIdx)}
+                        aria-label={`Delete ${room.name || 'room'}`}
+                        className="rounded p-1.5 text-red-400 hover:text-red-300"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           </div>
         </div>
+        </fieldset>
       )}
 
       <ImagePickerModal
-        isOpen={imageModalOpen}
+        isOpen={imageModalOpen && !readOnly}
         onClose={() => setImageModalOpen(false)}
         onSelect={(url) => {
           if (imageTargetCallback) imageTargetCallback(url);

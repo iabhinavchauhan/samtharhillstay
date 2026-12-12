@@ -11,10 +11,9 @@ import {
   Mail
 } from 'lucide-react';
 import ImagePickerModal from './ImagePickerModal';
-import { occasionThemes } from '../utils/occasionThemes'
 import { resolveImage } from '../utils/resolveImage'
 import { ResortContext } from '../context/ResortContext.js'
-import { homestays as defaultHomestays } from '../data/resortData'
+import { defaultDestinations, defaultExperiences, homestays as defaultHomestays } from '../data/resortData'
 
 // Mirrors ResortContext.reconcileHomestays so the editor shows exactly the stays
 // rendered on the live homepage (saved stays merged over the built-in defaults).
@@ -40,14 +39,14 @@ const defaultWelcomePopup = {
   kicker: 'Welcome',
   title: 'Samthar Hillstay',
   tagline: 'YOUR HOME ABOVE THE HILLS',
-  description: 'Find your quiet corner in the Kalimpong hills. Stay with welcoming local hosts, wake to mountain views, and take each day at your own pace.',
+  description: 'Escape to the quiet hills of Kalimpong. Enjoy warm local hospitality, restful rooms, and unhurried days surrounded by mountain scenery.',
   highlights: [
-    'Scenic mountain views',
-    'Authentic homestay experience',
-    'Comfortable accommodation',
-    'Peaceful surroundings',
-    'Family-friendly',
-    'Perfect for couples and groups',
+    'Thoughtfully hosted stays in the hills',
+    'Peaceful rooms with scenic surroundings',
+    'Warm hospitality from local hosts',
+    'Regional meals and local experiences',
+    'Village trails and nearby viewpoints',
+    'Comfortable for couples, families, and friends',
   ],
   primaryButtonText: 'Explore Homestays',
   primaryButtonLink: '/#homestays',
@@ -55,7 +54,7 @@ const defaultWelcomePopup = {
   logo: '/favicon.png',
 }
 
-export default function HomepageEditor({ content, publishedContent, onChange, onNavigate }) {
+export default function HomepageEditor({ content, publishedContent, onChange, onNavigate, readOnly = false }) {
   const { reviews = [] } = useContext(ResortContext)
   const [activeSectionKey, setActiveSectionKey] = useState('hero');
   const [imageModalOpen, setImageModalOpen] = useState(false);
@@ -64,6 +63,16 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
   const homepage = content.homepage || {};
   const welcomePopup = homepage.welcomePopup || defaultWelcomePopup
   const homepageStays = reconcileHomestays(content.homestays || [])
+  const destinationItems = Array.isArray(homepage.destinations?.items)
+    ? homepage.destinations.items
+    : Array.isArray(publishedContent?.homepage?.destinations?.items)
+      ? publishedContent.homepage.destinations.items
+      : defaultDestinations.items
+  const experienceItems = Array.isArray(homepage.experiences?.items)
+    ? homepage.experiences.items
+    : Array.isArray(publishedContent?.homepage?.experiences?.items)
+      ? publishedContent.homepage.experiences.items
+      : defaultExperiences.items
 
   // The hero slideshow must mirror what the live website shows. Prefer the draft's
   // own list, but fall back to the published list when the draft has none, so the
@@ -140,6 +149,57 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
     onChange({ ...content, homepage: updated });
   };
 
+  const updateGalleryItem = (idx, changes) => {
+    const items = [...(homepage.gallerySection?.items || [])];
+    items[idx] = { ...items[idx], ...changes };
+    updateHp('gallerySection', 'items', items);
+  };
+
+  const updateDestinationItem = (idx, changes) => {
+    const items = [...destinationItems];
+    items[idx] = { ...items[idx], ...changes };
+    updateHp('destinations', 'items', items);
+  };
+
+  const addDestination = () => {
+    updateHp('destinations', 'items', [
+      ...destinationItems,
+      {
+        name: 'New Excursion',
+        desc: 'Add excursion details and mountain scenery.',
+        image: defaultDestinations.items[0].image,
+        tags: [],
+      },
+    ]);
+  };
+
+  const removeDestination = (idx) => {
+    updateHp('destinations', 'items', destinationItems.filter((_, index) => index !== idx));
+  };
+
+  const updateExperienceItem = (idx, changes) => {
+    const items = [...experienceItems];
+    items[idx] = { ...items[idx], ...changes };
+    updateHp('experiences', 'items', items);
+  };
+
+  const addExperience = () => {
+    updateHp('experiences', 'items', [
+      ...experienceItems,
+      {
+        number: String(experienceItems.length + 1).padStart(2, '0'),
+        title: 'New Mountain Experience',
+        desc: 'Details about this curated activity and landscape view.',
+        image: defaultExperiences.items[0].image,
+        alt: 'Experience photo',
+      },
+    ]);
+  };
+
+  const removeExperience = (idx) => {
+    updateHp('experiences', 'items', experienceItems.filter((_, index) => index !== idx));
+  };
+
   // Section Ordering & Visibility
   const defaultOrder = [
     'hero',
@@ -163,6 +223,9 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
   
   const configuredOrder = mergedOrder.filter((section) => section !== 'faq' && section !== 'contact');
   const sectionsOrder = [...configuredOrder, ...['stays', 'reviews'].filter((section) => !configuredOrder.includes(section))];
+  const displayedSectionsOrder = readOnly
+    ? [...sectionsOrder, ...defaultOrder.filter((section) => !sectionsOrder.includes(section))]
+    : sectionsOrder;
 
   const moveSection = (idx, dir) => {
     const targetIdx = idx + dir;
@@ -201,7 +264,7 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
           Section Order & Layout Architecture
         </h3>
         <div className="flex flex-wrap gap-2">
-          {sectionsOrder.map((sec, idx) => (
+          {displayedSectionsOrder.map((sec, idx) => (
             <div
               key={sec}
               onClick={() => setActiveSectionKey(sec)}
@@ -212,10 +275,15 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
               }`}
             >
               <span className="capitalize">{sec}</span>
+              {(sec === 'stays' || sec === 'gallery') && (
+                <span className="text-[10px] opacity-75">
+                  ({sec === 'stays' ? homepageStays.length : homepage.gallerySection?.items?.length || 0})
+                </span>
+              )}
               <div className="flex items-center gap-0.5 ml-1">
                 <button
                   type="button"
-                  disabled={idx === 0}
+                  disabled={readOnly || idx === 0}
                   onClick={(e) => {
                     e.stopPropagation();
                     moveSection(idx, -1);
@@ -226,7 +294,7 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
                 </button>
                 <button
                   type="button"
-                  disabled={idx === sectionsOrder.length - 1}
+                  disabled={readOnly || idx === displayedSectionsOrder.length - 1}
                   onClick={(e) => {
                     e.stopPropagation();
                     moveSection(idx, 1);
@@ -242,6 +310,8 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
       </div>
 
       {/* Editor by Section */}
+      <fieldset disabled={readOnly} className="min-w-0 border-0 p-0">
+        <legend className="sr-only">Homepage section content</legend>
 
       {/* 1. HERO SECTION */}
       {activeSectionKey === 'hero' && (
@@ -623,24 +693,43 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
       {/* 3. EXPERIENCES */}
       {activeSectionKey === 'experiences' && (
         <div className="bg-[#10281e] p-6 rounded-2xl border border-white/10 space-y-6">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <h3 className="text-base font-bold text-white">Curated Experiences Cards</h3>
+          <div className="flex flex-col gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="w-full">
+              <h3 className="text-base font-bold text-white">Curated Hill Experiences</h3>
+              <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-white/70">
+                <input
+                  type="checkbox"
+                  checked={homepage.experiences?.visible !== false}
+                  onChange={(e) => updateHp('experiences', 'visible', e.target.checked)}
+                  className="accent-[#caa34b]"
+                />
+                Show section
+              </label>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-semibold text-white/70">
+                  Section label
+                  <input
+                    type="text"
+                    value={homepage.experiences?.subheading || defaultExperiences.subheading}
+                    onChange={(e) => updateHp('experiences', 'subheading', e.target.value)}
+                    className="mt-1 w-full bg-[#0a1711] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                </label>
+                <label className="block text-xs font-semibold text-white/70">
+                  Section heading
+                  <input
+                    type="text"
+                    value={homepage.experiences?.heading || defaultExperiences.heading}
+                    onChange={(e) => updateHp('experiences', 'heading', e.target.value)}
+                    className="mt-1 w-full bg-[#0a1711] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                </label>
+              </div>
+            </div>
             <button
               type="button"
-              onClick={() => {
-                const items = homepage.experiences?.items || [];
-                updateHp('experiences', 'items', [
-                  ...items,
-                  {
-                    number: `0${items.length + 1}`,
-                    title: 'New Mountain Experience',
-                    desc: 'Details about this curated activity and landscape view.',
-                    image: 'https://thepinegetaways.com/images/gallery/experiences-couple-sunrise.jpg',
-                    alt: 'Experience photo'
-                  }
-                ]);
-              }}
-              className="px-3 py-1.5 bg-[#caa34b] text-[#10281e] font-semibold text-xs rounded-lg flex items-center gap-1.5"
+              onClick={addExperience}
+              className="self-start px-3 py-1.5 bg-[#caa34b] text-[#10281e] font-semibold text-xs rounded-lg flex items-center gap-1.5 sm:self-auto"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Experience
@@ -648,19 +737,14 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {(homepage.experiences?.items || []).map((exp, idx) => (
+            {experienceItems.map((exp, idx) => (
               <div key={idx} className="bg-[#0a1711] p-4 rounded-xl border border-white/10 flex gap-4">
                 <div className="w-24 h-24 rounded-lg overflow-hidden shrink-0 border border-white/15 relative group">
-                  <img src={resolveImage(exp.image, exp.title || exp.id || idx)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                  <img src={resolveImage(exp.image, exp.title || exp.id || idx)} alt={exp.alt || exp.title || ''} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   <button
                     type="button"
-                    onClick={() => {
-                      openImagePicker((newImg) => {
-                        const updated = [...homepage.experiences.items];
-                        updated[idx].image = newImg;
-                        updateHp('experiences', 'items', updated);
-                      });
-                    }}
+                    aria-label={`Change image for experience ${idx + 1}`}
+                    onClick={() => openImagePicker((newImg) => updateExperienceItem(idx, { image: newImg }))}
                     className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[#caa34b] text-xs font-bold"
                   >
                     Change
@@ -669,13 +753,17 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
 
                 <div className="flex-1 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-[#caa34b]">{exp.number}</span>
+                    <input
+                      type="text"
+                      value={exp.number || ''}
+                      aria-label={`Experience ${idx + 1} number`}
+                      onChange={(e) => updateExperienceItem(idx, { number: e.target.value })}
+                      className="w-16 bg-[#10281e] border border-white/10 rounded-lg px-2 py-1 text-xs font-mono font-bold text-[#caa34b]"
+                    />
                     <button
                       type="button"
-                      onClick={() => {
-                        const updated = homepage.experiences.items.filter((_, i) => i !== idx);
-                        updateHp('experiences', 'items', updated);
-                      }}
+                      aria-label={`Delete experience ${idx + 1}`}
+                      onClick={() => removeExperience(idx)}
                       className="text-red-400 hover:text-red-300"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -683,22 +771,24 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
                   </div>
                   <input
                     type="text"
-                    value={exp.title}
-                    onChange={(e) => {
-                      const updated = [...homepage.experiences.items];
-                      updated[idx].title = e.target.value;
-                      updateHp('experiences', 'items', updated);
-                    }}
+                    value={exp.title || ''}
+                    aria-label={`Experience ${idx + 1} title`}
+                    onChange={(e) => updateExperienceItem(idx, { title: e.target.value })}
                     className="w-full bg-[#10281e] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white font-medium"
                   />
                   <textarea
                     rows={2}
-                    value={exp.desc}
-                    onChange={(e) => {
-                      const updated = [...homepage.experiences.items];
-                      updated[idx].desc = e.target.value;
-                      updateHp('experiences', 'items', updated);
-                    }}
+                    value={exp.desc || ''}
+                    aria-label={`Experience ${idx + 1} description`}
+                    onChange={(e) => updateExperienceItem(idx, { desc: e.target.value })}
+                    className="w-full bg-[#10281e] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white/80"
+                  />
+                  <input
+                    type="text"
+                    value={exp.alt || ''}
+                    aria-label={`Experience ${idx + 1} image description`}
+                    placeholder="Image alt text"
+                    onChange={(e) => updateExperienceItem(idx, { alt: e.target.value })}
                     className="w-full bg-[#10281e] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white/80"
                   />
                 </div>
@@ -714,31 +804,39 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
           <div className="flex flex-col gap-4 border-b border-white/10 pb-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h3 className="text-base font-bold text-white">Day Trips & Excursions (Destinations)</h3>
-              <label className="mt-3 block text-xs font-semibold text-white/70" htmlFor="explore-occasion-theme">Seasonal explore theme</label>
-              <select
-                id="explore-occasion-theme"
-                value={homepage.destinations?.theme || 'default'}
-                onChange={(e) => updateHp('destinations', 'theme', e.target.value === 'default' ? '' : e.target.value)}
-                className="mt-1 w-full max-w-sm bg-[#0a1711] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#caa34b]"
-              >
-                {occasionThemes.map((theme) => <option key={theme.value} value={theme.value}>{theme.label}</option>)}
-              </select>
-              <p className="mt-2 text-[11px] text-white/50">Default keeps the current appearance. Choose a theme for the occasion.</p>
+              <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-white/70">
+                <input
+                  type="checkbox"
+                  checked={homepage.destinations?.visible !== false}
+                  onChange={(e) => updateHp('destinations', 'visible', e.target.checked)}
+                  className="accent-[#caa34b]"
+                />
+                Show section
+              </label>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-semibold text-white/70">
+                  Section label
+                  <input
+                    type="text"
+                    value={homepage.destinations?.sectionKicker || 'Day trips & surrounding trails'}
+                    onChange={(e) => updateHp('destinations', 'sectionKicker', e.target.value)}
+                    className="mt-1 w-full bg-[#0a1711] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                </label>
+                <label className="block text-xs font-semibold text-white/70">
+                  Section heading
+                  <input
+                    type="text"
+                    value={homepage.destinations?.sectionHeading || 'Excursions and Mountain Drives'}
+                    onChange={(e) => updateHp('destinations', 'sectionHeading', e.target.value)}
+                    className="mt-1 w-full bg-[#0a1711] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                </label>
+              </div>
             </div>
             <button
               type="button"
-              onClick={() => {
-                const items = homepage.destinations?.items || [];
-                updateHp('destinations', 'items', [
-                  ...items,
-                  {
-                    name: 'New Destination',
-                    desc: 'Excursion details, scenery, and mountain views.',
-                    image: 'https://thepinegetaways.com/images/destinations/darjeeling.jpg',
-                    tags: ['Scenic', 'Day Trip']
-                  }
-                ]);
-              }}
+              onClick={addDestination}
               className="self-start px-3 py-1.5 bg-[#caa34b] text-[#10281e] font-semibold text-xs rounded-lg flex items-center gap-1.5 lg:self-auto"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -747,18 +845,14 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {(homepage.destinations?.items || []).map((dest, idx) => (
+            {destinationItems.map((dest, idx) => (
               <div key={idx} className="bg-[#0a1711] p-4 rounded-xl border border-white/10 space-y-3">
                 <div className="h-32 rounded-lg overflow-hidden border border-white/15 relative group">
                   <img src={resolveImage(dest.image, dest.name || dest.id || idx)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => {
-                      openImagePicker((newImg) => {
-                        const updated = [...homepage.destinations.items];
-                        updated[idx].image = newImg;
-                        updateHp('destinations', 'items', updated);
-                      });
+                      openImagePicker((newImg) => updateDestinationItem(idx, { image: newImg }));
                     }}
                     className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[#caa34b] text-xs font-bold"
                   >
@@ -769,20 +863,15 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
                 <div className="flex items-center justify-between">
                   <input
                     type="text"
-                    value={dest.name}
-                    onChange={(e) => {
-                      const updated = [...homepage.destinations.items];
-                      updated[idx].name = e.target.value;
-                      updateHp('destinations', 'items', updated);
-                    }}
+                    value={dest.name || ''}
+                    aria-label={`Excursion ${idx + 1} name`}
+                    onChange={(e) => updateDestinationItem(idx, { name: e.target.value })}
                     className="w-full bg-[#10281e] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white font-bold"
                   />
                   <button
                     type="button"
-                    onClick={() => {
-                      const updated = homepage.destinations.items.filter((_, i) => i !== idx);
-                      updateHp('destinations', 'items', updated);
-                    }}
+                    aria-label={`Delete excursion ${idx + 1}`}
+                    onClick={() => removeDestination(idx)}
                     className="ml-2 text-red-400 hover:text-red-300"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -791,12 +880,9 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
 
                 <textarea
                   rows={2}
-                  value={dest.desc}
-                  onChange={(e) => {
-                    const updated = [...homepage.destinations.items];
-                    updated[idx].desc = e.target.value;
-                    updateHp('destinations', 'items', updated);
-                  }}
+                  value={dest.desc || ''}
+                  aria-label={`Excursion ${idx + 1} description`}
+                  onChange={(e) => updateDestinationItem(idx, { desc: e.target.value })}
                   className="w-full bg-[#10281e] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white/80"
                 />
 
@@ -804,11 +890,8 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
                   type="text"
                   placeholder="Tags (comma separated)"
                   value={(dest.tags || []).join(', ')}
-                  onChange={(e) => {
-                    const updated = [...homepage.destinations.items];
-                    updated[idx].tags = e.target.value.split(',').map((t) => t.trim());
-                    updateHp('destinations', 'items', updated);
-                  }}
+                  aria-label={`Excursion ${idx + 1} tags`}
+                  onChange={(e) => updateDestinationItem(idx, { tags: e.target.value.split(',').map((t) => t.trim()) })}
                   className="w-full bg-[#10281e] border border-white/10 rounded-lg px-2.5 py-1 text-[11px] text-white/60"
                 />
               </div>
@@ -857,7 +940,7 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
       {activeSectionKey === 'gallery' && (
         <div className="bg-[#10281e] p-6 rounded-2xl border border-white/10 space-y-6">
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <h3 className="text-base font-bold text-white">Homepage Gallery Grid Photos</h3>
+            <h3 className="text-base font-bold text-white">Moments from the Hills Cards</h3>
             <button
               type="button"
               onClick={() => {
@@ -865,14 +948,14 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
                   const items = homepage.gallerySection?.items || [];
                   updateHp('gallerySection', 'items', [
                     ...items,
-                    { title: 'New Photo', type: 'Views', image: newImg }
+                    { title: 'New Place', type: 'Views', description: '', image: newImg }
                   ]);
                 });
               }}
               className="px-3 py-1.5 bg-[#caa34b] text-[#10281e] font-semibold text-xs rounded-lg flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
-              Add Photo
+              Add Card
             </button>
           </div>
 
@@ -884,11 +967,7 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
                   <button
                     type="button"
                     onClick={() => {
-                      openImagePicker((repImg) => {
-                        const updated = [...homepage.gallerySection.items];
-                        updated[idx].image = repImg;
-                        updateHp('gallerySection', 'items', updated);
-                      });
+                      openImagePicker((repImg) => updateGalleryItem(idx, { image: repImg }));
                     }}
                     className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[#caa34b] text-xs font-bold"
                   >
@@ -898,31 +977,23 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
                 <div className="p-2 space-y-1 flex-1 flex flex-col justify-between">
                   <input
                     type="text"
-                    value={item.title}
-                    onChange={(e) => {
-                      const updated = [...homepage.gallerySection.items];
-                      updated[idx].title = e.target.value;
-                      updateHp('gallerySection', 'items', updated);
-                    }}
+                    value={item.title || ''}
+                    aria-label={`Card ${idx + 1} place name`}
+                    onChange={(e) => updateGalleryItem(idx, { title: e.target.value })}
                     className="w-full bg-[#10281e] border border-white/10 rounded px-2 py-1 text-[11px] text-white"
                   />
-                  <div className="flex items-center justify-between pt-1">
-                    <select
-                      value={item.type}
-                      onChange={(e) => {
-                        const updated = [...homepage.gallerySection.items];
-                        updated[idx].type = e.target.value;
-                        updateHp('gallerySection', 'items', updated);
-                      }}
-                      className="bg-[#10281e] text-[10px] text-white/70 rounded px-1.5 py-0.5 border border-white/10"
-                    >
-                      <option value="Views">Views</option>
-                      <option value="Rooms">Rooms</option>
-                      <option value="Food">Food</option>
-                      <option value="Experiences">Experiences</option>
-                    </select>
+                  <textarea
+                    value={item.description || (item.type ? `${item.type} moments from our hillside stays.` : 'A glimpse of life in the hills.')}
+                    aria-label={`Card ${idx + 1} description`}
+                    onChange={(e) => updateGalleryItem(idx, { description: e.target.value })}
+                    placeholder="Card caption"
+                    rows={3}
+                    className="w-full resize-y bg-[#10281e] border border-white/10 rounded px-2 py-1 text-[11px] text-white placeholder:text-white/40"
+                  />
+                  <div className="flex items-center justify-end pt-1">
                     <button
                       type="button"
+                      aria-label={`Delete card ${idx + 1}`}
                       onClick={() => {
                         const updated = homepage.gallerySection.items.filter((_, i) => i !== idx);
                         updateHp('gallerySection', 'items', updated);
@@ -1132,10 +1203,11 @@ export default function HomepageEditor({ content, publishedContent, onChange, on
           </div>
         </div>
       )}
+      </fieldset>
 
       {/* Image Picker Modal */}
       <ImagePickerModal
-        isOpen={imageModalOpen}
+        isOpen={imageModalOpen && !readOnly}
         onClose={() => setImageModalOpen(false)}
         onSelect={handleImageSelected}
       />

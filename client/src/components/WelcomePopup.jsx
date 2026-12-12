@@ -13,14 +13,14 @@ export default function WelcomePopup() {
   const kicker = popupData.kicker || 'Welcome'
   const title = popupData.title || 'Samthar Hillstay'
   const tagline = popupData.tagline || 'YOUR HOME ABOVE THE HILLS'
-  const description = popupData.description || 'Find your quiet corner in the Kalimpong hills. Stay with welcoming local hosts, wake to mountain views, and take each day at your own pace.'
+  const description = popupData.description || 'Escape to the quiet hills of Kalimpong. Enjoy warm local hospitality, restful rooms, and unhurried days surrounded by mountain scenery.'
   const highlights = popupData.highlights || [
-    'Scenic mountain views',
-    'Authentic homestay experience',
-    'Comfortable accommodation',
-    'Peaceful surroundings',
-    'Family-friendly',
-    'Perfect for couples and groups',
+    'Thoughtfully hosted stays in the hills',
+    'Peaceful rooms with scenic surroundings',
+    'Warm hospitality from local hosts',
+    'Regional meals and local experiences',
+    'Village trails and nearby viewpoints',
+    'Comfortable for couples, families, and friends',
   ]
   const primaryButtonText = popupData.primaryButtonText || 'Explore Homestays'
   const primaryButtonLink = popupData.primaryButtonLink || '/#homestays'

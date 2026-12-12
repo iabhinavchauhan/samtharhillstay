@@ -234,6 +234,13 @@ export function requireAdminRole(req, res, next) {
   next();
 }
 
+export function requireAdminOrViewerRole(req, res, next) {
+  if (!['admin', 'viewer'].includes(req.user?.role)) {
+    return res.status(403).json({ error: 'Administrator or viewer access required.' });
+  }
+  next();
+}
+
 export function requireWritableRole(req, res, next) {
   if (!['admin', 'editor'].includes(req.user?.role)) {
     return res.status(403).json({ error: 'Viewer access is read-only.' });
@@ -291,7 +298,7 @@ async function getAuthoritativeStayAndRoom(staySlug, roomName) {
     || rooms.find(r => (r.name || '').toLowerCase().includes(normalizedRoomName) || normalizedRoomName.includes((r.name || '').toLowerCase()))
     || rooms[0];
 
-  return { stay, room };
+  return { stay, room, discount: siteData.discount };
 }
 
 function calculateNights(checkIn, checkOut) {
@@ -308,12 +315,17 @@ function normalizeChildAges(ages) {
     : [];
 }
 
-function calculateStayTotal(pricePerNight, nights, guests, adults, childAges = []) {
+function calculateStayTotal(pricePerNight, nights, guests, adults, childAges = [], discount = null) {
   const ages = normalizeChildAges(childAges);
   const guestCount = Math.max(1, Number(guests) || 1);
   const adultCount = Math.max(0, Math.min(guestCount - ages.length, Number(adults) || guestCount - ages.length));
   const childRateUnits = ages.reduce((total, age) => total + (age < 6 ? 0.5 : 1), 0);
-  return Number(pricePerNight || 0) * Math.max(1, Number(nights) || 1) * (adultCount + childRateUnits);
+  const baseTotal = Number(pricePerNight || 0) * Math.max(1, Number(nights) || 1) * (adultCount + childRateUnits);
+  const rawPercent = Number(discount?.percent);
+  const percent = discount?.enabled && Number.isFinite(rawPercent)
+    ? Math.min(100, Math.max(0, rawPercent))
+    : 0;
+  return percent > 0 ? Math.round(baseTotal * (1 - percent / 100) * 100) / 100 : baseTotal;
 }
 
 // -------------------------------------------------------------
@@ -563,13 +575,13 @@ app.get('/api/cart', authenticateUser, async (req, res) => {
     const items = await CartItem.find({ user_id: req.user.id });
     const formatted = await Promise.all((Array.isArray(items) ? items : []).map(async (i) => {
       const item = toPlain(i);
-      const { room } = await getAuthoritativeStayAndRoom(item.stay_slug, item.room_name);
+      const { room, discount } = await getAuthoritativeStayAndRoom(item.stay_slug, item.room_name);
       const nights = calculateNights(item.check_in, item.check_out);
       const child_ages = normalizeChildAges(item.child_ages);
       const guests = Math.max(1, Number(item.guests) || 1);
       const adults = child_ages.length ? Math.max(1, Number(item.adults) || guests - child_ages.length) : guests;
       const totalGuests = Math.max(guests, adults + child_ages.length);
-      const total_price = calculateStayTotal(room.price, nights, totalGuests, adults, child_ages);
+      const total_price = calculateStayTotal(room.price, nights, totalGuests, adults, child_ages, discount);
       if (item.nights !== nights || item.guests !== totalGuests || item.adults !== adults || Number(item.total_price) !== total_price || Number(item.price_per_night) !== Number(room.price)) {
         await CartItem.findByIdAndUpdate(item._id, { nights, guests: totalGuests, adults, child_ages, total_price, price_per_night: room.price });
       }
@@ -597,7 +609,7 @@ app.post('/api/cart', authenticateUser, async (req, res) => {
       return res.status(400).json({ error: 'staySlug is required.' });
     }
 
-    const { stay, room } = await getAuthoritativeStayAndRoom(staySlug, roomName);
+    const { stay, room, discount } = await getAuthoritativeStayAndRoom(staySlug, roomName);
 
     const defaultCheckIn = checkIn || new Date(Date.now() + 86400000).toISOString().split('T')[0];
     const defaultCheckOut = checkOut || new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0];
@@ -605,7 +617,7 @@ app.post('/api/cart', authenticateUser, async (req, res) => {
     const ages = normalizeChildAges(childAges);
     const adultCount = Math.max(1, parseInt(adults || guests || 2, 10));
     const guestCount = adultCount + ages.length;
-    const totalPrice = calculateStayTotal(room.price, nights, guestCount, adultCount, ages);
+    const totalPrice = calculateStayTotal(room.price, nights, guestCount, adultCount, ages, discount);
 
     const cartItem = await CartItem.create({
       user_id: req.user.id,
@@ -658,8 +670,8 @@ app.put('/api/cart/:id', authenticateUser, async (req, res) => {
     const guestCount = adultCount + ages.length;
 
     // Recalculate price using authoritative room price
-    const { room } = await getAuthoritativeStayAndRoom(item.stay_slug, item.room_name);
-    const totalPrice = calculateStayTotal(room.price, nights, guestCount, adultCount, ages);
+    const { room, discount } = await getAuthoritativeStayAndRoom(item.stay_slug, item.room_name);
+    const totalPrice = calculateStayTotal(room.price, nights, guestCount, adultCount, ages, discount);
 
     const updated = await CartItem.findByIdAndUpdate(req.params.id, {
       check_in: newCheckIn,
@@ -761,12 +773,12 @@ app.post('/api/bookings/create-order', authenticateUser, async (req, res) => {
       }
       bookingItems = await Promise.all(cartItems.map(async (item) => {
         const data = toPlain(item);
-        const { room } = await getAuthoritativeStayAndRoom(data.stay_slug, data.room_name);
+        const { room, discount } = await getAuthoritativeStayAndRoom(data.stay_slug, data.room_name);
         const nights = calculateNights(data.check_in, data.check_out);
         const child_ages = normalizeChildAges(data.child_ages);
         const adults = child_ages.length ? Math.max(1, Number(data.adults) || Number(data.guests) - child_ages.length) : Math.max(1, Number(data.guests) || 1);
         const guests = adults + child_ages.length;
-        const total_price = calculateStayTotal(room.price, nights, guests, adults, child_ages);
+        const total_price = calculateStayTotal(room.price, nights, guests, adults, child_ages, discount);
         await CartItem.findByIdAndUpdate(data._id, { nights, guests, adults, child_ages, price_per_night: room.price, total_price });
         return { ...data, nights, guests, adults, child_ages, price_per_night: room.price, total_price };
       }));
@@ -774,14 +786,14 @@ app.post('/api/bookings/create-order', authenticateUser, async (req, res) => {
       if (!staySlug) {
         return res.status(400).json({ error: 'staySlug is required.' });
       }
-      const { stay, room } = await getAuthoritativeStayAndRoom(staySlug, roomName);
+      const { stay, room, discount } = await getAuthoritativeStayAndRoom(staySlug, roomName);
       const defaultCheckIn = checkIn || new Date(Date.now() + 86400000).toISOString().split('T')[0];
       const defaultCheckOut = checkOut || new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0];
       const nights = calculateNights(defaultCheckIn, defaultCheckOut);
       const child_ages = normalizeChildAges(childAges);
       const adultCount = Math.max(1, parseInt(adults || guests || 2, 10));
       const guestCount = adultCount + child_ages.length;
-      const totalPrice = calculateStayTotal(room.price, nights, guestCount, adultCount, child_ages);
+      const totalPrice = calculateStayTotal(room.price, nights, guestCount, adultCount, child_ages, discount);
 
       bookingItems = [{
         stay_slug: stay.slug,
@@ -1583,7 +1595,7 @@ app.delete('/api/admin/media/:id', authenticateToken, requireWritableRole, async
 // USER / ADMIN MANAGEMENT
 // -------------------------------------------------------------
 
-app.get('/api/admin/users', authenticateToken, requireAdminRole, async (req, res) => {
+app.get('/api/admin/users', authenticateToken, requireAdminOrViewerRole, async (req, res) => {
   try {
     const users = await Admin.find().select('-password').sort({ created_at: 1 }).lean();
     const formatted = users.map(u => ({ ...u, id: u._id }));

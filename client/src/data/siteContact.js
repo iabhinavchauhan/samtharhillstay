@@ -1,5 +1,5 @@
 export const socialLinks = {
-  facebook: 'https://www.facebook.com/share/1E45xH4yQ5/',
+  facebook: 'https://www.facebook.com/share/1eZpgmQ2DU/',
   instagram: 'https://www.instagram.com/samtharhillstay?fqnt=MXE3Y25oOTE1cHlkdA==',
 }
 

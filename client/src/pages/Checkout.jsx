@@ -96,6 +96,8 @@ export default function Checkout() {
             checkIn: directStay.check_in,
             checkOut: directStay.check_out,
             guests: directStay.guests,
+            adults: directStay.adults,
+            childAges: directStay.child_ages,
             fromCart: false
           }
         : { fromCart: true };
@@ -459,7 +461,7 @@ export default function Checkout() {
               ) : (
                 <>
                   <CreditCard className="h-4 w-4 text-[#caa34b]" />
-                  <span>Pay with Razorpay Gateway</span>
+                  <span>Proceed to Pay</span>
                 </>
               )}
             </button>

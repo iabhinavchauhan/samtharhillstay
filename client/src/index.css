@@ -660,7 +660,9 @@ body {
     animation: none;
   }
 }
-.viewer-readonly :is(button, input, textarea, select) {
+
+.viewer-readonly[inert] :is(button, input, textarea, select),
+.viewer-readonly :is(button:disabled, input:disabled, textarea:disabled, select:disabled) {
   cursor: not-allowed;
   opacity: 0.55;
 }

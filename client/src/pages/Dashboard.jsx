@@ -232,7 +232,7 @@ export default function Dashboard() {
               to="/homestays"
               className="flex items-center gap-2 rounded-xl bg-[var(--accent-gold,#caa34b)] px-4 py-2.5 text-xs font-semibold text-[#10281e] shadow-md transition hover:bg-[#d8b85e]"
             >
-              <span>Explore Stays</span>
+              <span>Plan Your Stay</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -839,7 +839,7 @@ export default function Dashboard() {
                   to="/homestays"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#10281e] px-6 py-3 text-xs font-semibold text-white shadow-md hover:bg-[#1a3d2e] transition"
                 >
-                  <span>Book a Stay</span>
+                  <span>Plan Your Stay</span>
                 </Link>
               </div>
             ) : (

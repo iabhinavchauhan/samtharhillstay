@@ -30,6 +30,8 @@ export default function HomestayDetails() {
   const [cartSuccess, setCartSuccess] = useState(false)
   const [cartError, setCartError] = useState("")
   const [addingToCart, setAddingToCart] = useState(false)
+  const [showAuthWarning, setShowAuthWarning] = useState(false)
+  const authWarningTimer = useRef(null)
   const pendingCartHandled = useRef(false)
 
   const stay = useMemo(() => {
@@ -40,7 +42,9 @@ export default function HomestayDetails() {
       ...defaultStay,
       ...liveStay,
       rooms: liveStay?.rooms?.length ? liveStay.rooms : defaultStay?.rooms || [],
-      gallery: liveStay?.gallery?.length ? liveStay.gallery : defaultStay?.gallery || [],
+      gallery: liveStay?.galleryCustomized
+        ? (Array.isArray(liveStay.gallery) ? liveStay.gallery : [])
+        : liveStay?.gallery?.length ? liveStay.gallery : defaultStay?.gallery || [],
       amenities: liveStay?.amenities?.length ? liveStay.amenities : defaultStay?.amenities || [],
       attractions: liveStay?.attractions?.length ? liveStay.attractions : defaultStay?.attractions || [],
       foodHighlights: liveStay?.foodHighlights?.length ? liveStay.foodHighlights : defaultStay?.foodHighlights || [],
@@ -62,6 +66,8 @@ export default function HomestayDetails() {
       if (recordRecentView) recordRecentView(stay.slug)
     }
   }, [stay, addRecentView, recordRecentView])
+
+  useEffect(() => () => clearTimeout(authWarningTimer.current), [])
 
   const currentRoom = useMemo(() => {
     if (!stay || !stay.rooms) return { price: 100, name: "Suite" }
@@ -150,8 +156,6 @@ export default function HomestayDetails() {
     }
   }
 
-  const handleBookNow = () => navigate('/#contact')
-
   if (!stay) {
     return (
       <div className="mx-auto max-w-5xl px-6 py-28 text-center sm:px-8 lg:px-12">
@@ -164,6 +168,31 @@ export default function HomestayDetails() {
         </button>
       </div>
     )
+  }
+
+  const directStay = {
+    stay_slug: stay.slug,
+    stay_name: stay.name,
+    room_name: currentRoom.name,
+    check_in: checkIn,
+    check_out: checkOut,
+    nights,
+    guests: adults + childAges.length,
+    adults,
+    child_ages: childAges,
+    price_per_night: Number(currentRoom.price) || 100,
+    total_price: calculatedTotal,
+    image: stay.mainImage || (typeof stay.gallery?.[0] === 'string' ? stay.gallery[0] : stay.gallery?.[0]?.url) || '',
+  }
+  const handlePaySecurely = () => {
+    if (authLoading) return
+    if (!isAuthenticated) {
+      setShowAuthWarning(true)
+      clearTimeout(authWarningTimer.current)
+      authWarningTimer.current = setTimeout(() => setShowAuthWarning(false), 8000)
+      return
+    }
+    navigate('/checkout', { state: { directStay } })
   }
 
   return (
@@ -362,6 +391,38 @@ export default function HomestayDetails() {
                       <span className="text-[10px] text-[#6c7166]">/ guest / night</span>
                     </div>
                   </div>
+                  {Array.isArray(room.gallery) && room.gallery.length > 0 && (
+                    <div className="mt-4 grid grid-cols-2 gap-3" onClick={(event) => event.stopPropagation()}>
+                      {room.gallery.map((item, index) => {
+                        const media = normalizeGalleryMedia(item)
+                        const embedUrl = media.type === 'video' ? getVideoEmbedUrl(media.url) : ''
+                        const mediaUrl = resolveImage(media.url, `${stay.slug}-${room.name}-${index}`)
+                        return (
+                          <div key={`${media.type}-${media.url || index}`} className="h-36 overflow-hidden rounded-xl bg-[#10281e]">
+                            {media.type === 'video' ? embedUrl ? (
+                              <iframe
+                                src={embedUrl}
+                                title={`${room.name} video ${index + 1}`}
+                                className="h-full w-full border-0"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowFullScreen
+                              />
+                            ) : (
+                              <video src={mediaUrl} poster={media.poster ? resolveImage(media.poster, `${stay.slug}-${room.name}-${index}-poster`) : undefined} controls playsInline preload="metadata" className="h-full w-full object-cover" />
+                            ) : (
+                              <HomestayImage
+                                src={media.url}
+                                imageKey={`${stay.slug}-${room.name}-${index}`}
+                                alt={`${stay.name} ${room.name} photo ${index + 1}`}
+                                className="h-full w-full object-cover"
+                              />
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -415,6 +476,12 @@ export default function HomestayDetails() {
               </div>
             )}
 
+            {showAuthWarning && (
+              <p role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+                Please create an account or sign in before continuing to secure checkout.
+              </p>
+            )}
+
             <div className={`mt-6 grid gap-3 ${isAuthenticated ? 'grid-cols-2' : 'grid-cols-1'}`}>
               {isAuthenticated && (
                 <button
@@ -429,10 +496,11 @@ export default function HomestayDetails() {
               )}
               <button
                 type="button"
-                onClick={handleBookNow}
-                className="flex items-center justify-center gap-2 rounded-full bg-[#caa34b] px-4 py-3.5 text-xs font-bold text-[#10281e] transition hover:bg-[#d8b85e] shadow-sm"
+                onClick={handlePaySecurely}
+                disabled={authLoading}
+                className="flex items-center justify-center gap-2 rounded-full bg-[#caa34b] px-4 py-3.5 text-xs font-bold text-[#10281e] transition hover:bg-[#d8b85e] shadow-sm disabled:cursor-wait disabled:opacity-60"
               >
-                Book Now
+                Pay Securely
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
@@ -479,6 +547,7 @@ export default function HomestayDetails() {
           </div>
         </div>
       </div>
+
     </div>
   )
 }

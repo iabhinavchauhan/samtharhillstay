@@ -143,13 +143,17 @@ export default function UserManagement() {
         <div className="flex flex-wrap gap-2">
           {currentUser?.username?.toLowerCase() !== 'admin' && <button
             onClick={() => { setPasswordError(''); setShowPasswordModal(true); }}
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white font-semibold text-xs rounded-xl flex items-center gap-2 transition"
+            disabled={currentUser?.role === 'viewer'}
+            title={currentUser?.role === 'viewer' ? 'Viewer access is read-only' : undefined}
+            className="px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white font-semibold text-xs rounded-xl flex items-center gap-2 transition disabled:cursor-not-allowed disabled:opacity-50"
           >
             <KeyRound className="w-4 h-4" /> Change My Password
           </button>}
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2.5 bg-[#caa34b] hover:bg-[#d8b85e] text-[#10281e] font-semibold text-xs rounded-xl flex items-center gap-2 transition shadow-md"
+            disabled={currentUser?.role === 'viewer'}
+            title={currentUser?.role === 'viewer' ? 'Viewer access is read-only' : undefined}
+            className="px-4 py-2.5 bg-[#caa34b] hover:bg-[#d8b85e] text-[#10281e] font-semibold text-xs rounded-xl flex items-center gap-2 transition shadow-md disabled:cursor-not-allowed disabled:opacity-50"
           >
             <UserPlus className="w-4 h-4" />
             Add Admin / Editor / Viewer
@@ -219,8 +223,9 @@ export default function UserManagement() {
                     ) : u.id !== currentUser?.id && (
                       <button
                         onClick={() => handleDeleteUser(u.id, u.username)}
-                        className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition"
-                        title="Delete user"
+                        disabled={currentUser?.role === 'viewer'}
+                        title={currentUser?.role === 'viewer' ? 'Viewer access is read-only' : 'Delete user'}
+                        className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

@@ -86,6 +86,20 @@ test('published content is initialized and returned without cache', async () => 
   assert.equal(response.headers.get('cache-control'), 'no-store, no-cache, must-revalidate, proxy-revalidate');
   assert.ok(data.homepage);
   assert.ok(data.homestays.length > 0);
+  assert.equal(data.navigation.ctaText, 'Plan Your Stay');
+  assert.equal(data.homepage.hero.primaryButtonText, 'Plan Your Stay');
+  assert.equal(
+    data.homepage.welcomePopup.description,
+    'Escape to the quiet hills of Kalimpong. Enjoy warm local hospitality, restful rooms, and unhurried days surrounded by mountain scenery.'
+  );
+  assert.deepEqual(data.homepage.welcomePopup.highlights, [
+    'Thoughtfully hosted stays in the hills',
+    'Peaceful rooms with scenic surroundings',
+    'Warm hospitality from local hosts',
+    'Regional meals and local experiences',
+    'Village trails and nearby viewpoints',
+    'Comfortable for couples, families, and friends',
+  ]);
 });
 
 test('draft updates publish to the public content endpoint', async () => {
@@ -93,6 +107,9 @@ test('draft updates publish to the public content endpoint', async () => {
   const data = await contentResponse.json();
   data.seo.siteTitle = 'Integration Test Published Title';
   data.blogs = [{ title: 'Integration Test Story', slug: 'integration-test-story', date: '2027-02-01', excerpt: 'Test excerpt', image: '/uploads/test.jpg', content: 'Test blog content.' }];
+  data.homestays[0].galleryCustomized = true;
+  data.homestays[0].gallery = [];
+  data.homestays[0].rooms[0].gallery = ['/uploads/room-gallery-test.jpg'];
 
   const draftResponse = await fetch(`${origin}/api/admin/content/draft`, {
     method: 'POST',
@@ -112,6 +129,9 @@ test('draft updates publish to the public content endpoint', async () => {
   const published = await publicResponse.json();
   assert.equal(published.seo.siteTitle, 'Integration Test Published Title');
   assert.deepEqual(published.blogs, data.blogs);
+  assert.equal(published.homestays[0].galleryCustomized, true);
+  assert.deepEqual(published.homestays[0].gallery, []);
+  assert.deepEqual(published.homestays[0].rooms[0].gallery, ['/uploads/room-gallery-test.jpg']);
 });
 
 test('public reviews are saved, shown in admin, and deletable', async () => {
@@ -242,11 +262,17 @@ test('admin can create a viewer who can read admin data but cannot make changes'
     '/api/admin/media',
     '/api/admin/inquiries',
     '/api/admin/reviews',
-    '/api/admin/bookings'
+    '/api/admin/bookings',
+    '/api/admin/users'
   ]) {
     const response = await fetch(`${origin}${endpoint}`, { headers: viewerHeaders });
     assert.equal(response.status, 200, `${endpoint} should be visible to viewers`);
   }
+
+  const viewerUsersResponse = await fetch(`${origin}/api/admin/users`, { headers: viewerHeaders });
+  const visibleUsers = await viewerUsersResponse.json();
+  assert.ok(visibleUsers.some((item) => item.id === viewer.id));
+  assert.ok(visibleUsers.every((item) => !('password' in item)), 'viewer account list must not expose password fields');
 
   const deniedWrites = [
     { path: '/api/admin/content/draft', method: 'POST', body: { data: {} } },
@@ -259,7 +285,8 @@ test('admin can create a viewer who can read admin data but cannot make changes'
     { path: '/api/admin/inquiries/example/notes/example-note', method: 'DELETE' },
     { path: '/api/admin/reviews/example', method: 'DELETE' },
     { path: '/api/admin/media/example', method: 'DELETE' },
-    { path: '/api/admin/users', method: 'GET' }
+    { path: '/api/admin/users', method: 'POST', body: { username: 'viewer-created-user', password: 'Test-Only-Viewer-Password-2026!', role: 'editor' } },
+    { path: `/api/admin/users/${encodeURIComponent(viewer.id)}`, method: 'DELETE' }
   ];
 
   for (const request of deniedWrites) {
@@ -376,4 +403,80 @@ test('admin password changes revoke prior sessions and issue a replacement', asy
     body: JSON.stringify({ username: 'password-editor', password: 'Test-Only-New-Admin-Password-2026!' })
   });
   assert.equal(newLogin.status, 200);
+});
+
+test('published site discounts are applied consistently to cart and checkout totals', async () => {
+  const published = await (await fetch(`${origin}/api/content/published`)).json();
+  const stay = published.homestays.find((item) => item.rooms?.length);
+  assert.ok(stay);
+  const room = stay.rooms[0];
+  published.discount = { enabled: true, percent: 20 };
+
+  const publish = await fetch(`${origin}/api/admin/content/publish`, {
+    method: 'POST',
+    headers: { ...adminHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ data: published, note: 'discount checkout integration test' })
+  });
+  assert.equal(publish.status, 200);
+
+  const signup = await fetch(`${origin}/api/user/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Discount Checkout Guest',
+      email: `discount-checkout-${Date.now()}@example.test`,
+      password: 'Test-Only-Discount-Password-2026!'
+    })
+  });
+  assert.equal(signup.status, 200);
+  const { token } = await signup.json();
+  const userHeaders = { Authorization: `Bearer ${token}` };
+
+  const checkIn = '2027-01-03';
+  const checkOut = '2027-01-05';
+  const childAges = [4];
+  const baseTotal = room.price * 2 * (2 + 0.5);
+  const expectedTotal = Math.round(baseTotal * 0.8 * 100) / 100;
+  const directOrder = await fetch(`${origin}/api/bookings/create-order`, {
+    method: 'POST',
+    headers: { ...userHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      staySlug: stay.slug,
+      roomName: room.name,
+      checkIn,
+      checkOut,
+      guests: 3,
+      adults: 2,
+      childAges,
+      fromCart: false
+    })
+  });
+  assert.equal(directOrder.status, 200);
+  const directOrderData = await directOrder.json();
+  assert.equal(directOrderData.displayAmount, expectedTotal);
+  assert.equal(directOrderData.amount, Math.round(expectedTotal * 100));
+
+  const cartAdd = await fetch(`${origin}/api/cart`, {
+    method: 'POST',
+    headers: { ...userHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      staySlug: stay.slug,
+      roomName: room.name,
+      checkIn,
+      checkOut,
+      guests: 3,
+      adults: 2,
+      childAges
+    })
+  });
+  assert.equal(cartAdd.status, 200);
+  assert.equal((await cartAdd.json()).item.total_price, expectedTotal);
+
+  const cartOrder = await fetch(`${origin}/api/bookings/create-order`, {
+    method: 'POST',
+    headers: { ...userHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fromCart: true })
+  });
+  assert.equal(cartOrder.status, 200);
+  assert.equal((await cartOrder.json()).displayAmount, expectedTotal);
 });

@@ -10,7 +10,7 @@ import {
 import ImagePickerModal from './ImagePickerModal';
 import { socialLinks } from '../data/siteContact';
 
-export default function NavFooterSeoManager({ content, onChange }) {
+export default function NavFooterSeoManager({ content, onChange, readOnly = false }) {
   const [activeTab, setActiveTab] = useState('nav');
   const [imageModalOpen, setImageModalOpen] = useState(false);
 
@@ -88,6 +88,8 @@ export default function NavFooterSeoManager({ content, onChange }) {
         </button>
       </div>
 
+      <fieldset disabled={readOnly} className="min-w-0 border-0 p-0">
+        <legend className="sr-only">Navigation, contact, footer, and SEO settings</legend>
       {/* 1. Header & Navigation */}
       {activeTab === 'nav' && (
         <div className="bg-[#10281e] p-6 rounded-2xl border border-white/10 space-y-6">
@@ -118,7 +120,7 @@ export default function NavFooterSeoManager({ content, onChange }) {
               <label className="block text-xs font-semibold text-white/70 mb-1">Header Button Label</label>
               <input
                 type="text"
-                value={nav.ctaText || 'Book Your Stay'}
+                value={nav.ctaText || 'Plan Your Stay'}
                 onChange={(e) => updateNav('ctaText', e.target.value)}
                 className="w-full bg-[#0a1711] border border-white/10 rounded-xl px-4 py-2 text-xs text-white"
               />
@@ -399,9 +401,10 @@ export default function NavFooterSeoManager({ content, onChange }) {
           </div>
         </div>
       )}
+      </fieldset>
 
       <ImagePickerModal
-        isOpen={imageModalOpen}
+        isOpen={imageModalOpen && !readOnly}
         onClose={() => setImageModalOpen(false)}
         onSelect={(url) => updateSeo('ogImage', url)}
       />

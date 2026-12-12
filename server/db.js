@@ -654,6 +654,87 @@ async function normaliseStoredFonts() {
   }
 }
 
+async function updateStoredCallToActionText() {
+  const siteContents = await MongoSiteContent.find({ id: { $in: ['published', 'draft'] } });
+  let updated = 0;
+
+  for (const doc of siteContents) {
+    const data = doc.data;
+    let changed = false;
+
+    if (data?.navigation?.ctaText === 'Book Your Stay') {
+      data.navigation.ctaText = 'Plan Your Stay';
+      changed = true;
+    }
+    if (data?.homepage?.hero?.primaryButtonText === 'Book Your Stay') {
+      data.homepage.hero.primaryButtonText = 'Plan Your Stay';
+      changed = true;
+    }
+    if (data?.homepage?.contactSection?.heading === 'Book Your Hill Stay') {
+      data.homepage.contactSection.heading = 'Plan Your Stay';
+      changed = true;
+    }
+
+    if (!changed) continue;
+    await MongoSiteContent.updateOne({ _id: doc._id }, { $set: { data } });
+    updated += 1;
+  }
+
+  if (updated) {
+    console.log(`[MongoDB] Updated booking call-to-action text in ${updated} saved site content document(s).`);
+  }
+}
+
+async function updateStoredWelcomePopupCopy() {
+  const previousDescription = 'Find your quiet corner in the Kalimpong hills. Stay with welcoming local hosts, wake to mountain views, and take each day at your own pace.';
+  const previousHighlights = [
+    'Scenic mountain views',
+    'Authentic homestay experience',
+    'Comfortable accommodation',
+    'Peaceful surroundings',
+    'Family-friendly',
+    'Perfect for couples and groups',
+  ];
+  const description = 'Escape to the quiet hills of Kalimpong. Enjoy warm local hospitality, restful rooms, and unhurried days surrounded by mountain scenery.';
+  const highlights = [
+    'Thoughtfully hosted stays in the hills',
+    'Peaceful rooms with scenic surroundings',
+    'Warm hospitality from local hosts',
+    'Regional meals and local experiences',
+    'Village trails and nearby viewpoints',
+    'Comfortable for couples, families, and friends',
+  ];
+  const siteContents = await MongoSiteContent.find({ id: { $in: ['published', 'draft'] } });
+  let updated = 0;
+
+  for (const doc of siteContents) {
+    const popup = doc.data?.homepage?.welcomePopup;
+    if (!popup) continue;
+
+    let changed = false;
+    if (popup.description === previousDescription) {
+      popup.description = description;
+      changed = true;
+    }
+    if (
+      Array.isArray(popup.highlights) &&
+      popup.highlights.length === previousHighlights.length &&
+      popup.highlights.every((item, index) => item === previousHighlights[index])
+    ) {
+      popup.highlights = highlights;
+      changed = true;
+    }
+    if (!changed) continue;
+
+    await MongoSiteContent.updateOne({ _id: doc._id }, { $set: { data: doc.data } });
+    updated += 1;
+  }
+
+  if (updated) {
+    console.log(`[MongoDB] Updated default welcome popup copy in ${updated} saved site content document(s).`);
+  }
+}
+
 export async function connectDb() {
   const uri = process.env.MONGODB_URI;
   const allowEphemeralStore = process.env.ALLOW_EPHEMERAL_DB === 'true' && process.env.NODE_ENV !== 'production';
@@ -700,6 +781,8 @@ export async function connectDb() {
       await repairStoredEncoding();
       await normaliseStoredCurrency();
       await normaliseStoredFonts();
+      await updateStoredCallToActionText();
+      await updateStoredWelcomePopupCopy();
       return;
     } catch (err) {
       if (mongoose.connection.readyState === 1) {
@@ -874,7 +957,7 @@ export function getDefaultSiteData() {
       whatsappLink: 'https://wa.me/919804600910',
       email: 'stay@samtharhillstay.com',
       instagram: '@samthar',
-      facebookLink: 'https://www.facebook.com/share/1E45xH4yQ5/',
+      facebookLink: 'https://www.facebook.com/share/1eZpgmQ2DU/',
       instagramLink: 'https://www.instagram.com/samtharhillstay?fqnt=MXE3Y25oOTE1cHlkdA==',
       location: 'Kalimpong District, West Bengal',
       address: 'Mairung, Kalimpong Hills, West Bengal 734301',
@@ -888,7 +971,7 @@ export function getDefaultSiteData() {
       logoText: 'Samthar',
       logoSubtitle: 'Kalimpong · West Bengal',
       logoImage: '/samthar-mark.svg?v=2',
-      ctaText: 'Book Your Stay',
+      ctaText: 'Plan Your Stay',
       ctaLink: '/#contact',
       links: [
         { label: 'Home', to: '/#home', visible: true },
@@ -926,7 +1009,7 @@ export function getDefaultSiteData() {
         tagline: 'OFFBEAT KALIMPONG · SLOW RETREATS',
         title: 'Calm hillside stays shaped for slower days and mountain mornings.',
         subtitle: 'Breathe in pine forest air, savor home-cooked Himalayan recipes, and take in rolling cloudscapes from handcrafted hillside verandas.',
-        primaryButtonText: 'Book Your Stay',
+        primaryButtonText: 'Plan Your Stay',
         primaryButtonLink: '#contact',
         secondaryButtonText: 'Explore Homestays',
         secondaryButtonLink: '#homestays',
@@ -1022,14 +1105,14 @@ export function getDefaultSiteData() {
         kicker: 'Welcome',
         title: 'Samthar Hillstay',
         tagline: 'YOUR HOME ABOVE THE HILLS',
-        description: 'Find your quiet corner in the Kalimpong hills. Stay with welcoming local hosts, wake to mountain views, and take each day at your own pace.',
+        description: 'Escape to the quiet hills of Kalimpong. Enjoy warm local hospitality, restful rooms, and unhurried days surrounded by mountain scenery.',
         highlights: [
-          'Scenic mountain views',
-          'Authentic homestay experience',
-          'Comfortable accommodation',
-          'Peaceful surroundings',
-          'Family-friendly',
-          'Perfect for couples and groups',
+          'Thoughtfully hosted stays in the hills',
+          'Peaceful rooms with scenic surroundings',
+          'Warm hospitality from local hosts',
+          'Regional meals and local experiences',
+          'Village trails and nearby viewpoints',
+          'Comfortable for couples, families, and friends',
         ],
         primaryButtonText: 'Explore Homestays',
         primaryButtonLink: '/#homestays',

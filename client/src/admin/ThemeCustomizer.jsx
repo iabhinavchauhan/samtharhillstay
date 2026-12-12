@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { occasionThemes } from '../utils/occasionThemes';
 
-export default function ThemeCustomizer({ theme, onChange, onReset }) {
+export default function ThemeCustomizer({ theme, onChange, onReset, readOnly = false }) {
   const [activeTab, setActiveTab] = useState('colors');
 
   const update = (key, val) => {
@@ -82,6 +82,7 @@ export default function ThemeCustomizer({ theme, onChange, onReset }) {
 
         <button
           onClick={onReset}
+          disabled={readOnly}
           className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl flex items-center gap-2 transition"
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -126,6 +127,8 @@ export default function ThemeCustomizer({ theme, onChange, onReset }) {
         </button>
       </div>
 
+      <fieldset disabled={readOnly} className="min-w-0 border-0 p-0">
+        <legend className="sr-only">Theme settings</legend>
       {/* Tab 1: Colors */}
       {activeTab === 'colors' && (
         <div className="space-y-6">
@@ -208,7 +211,7 @@ export default function ThemeCustomizer({ theme, onChange, onReset }) {
             {/* Accent Gold */}
             <div className="bg-[#10281e] p-5 rounded-2xl border border-white/10 space-y-3">
               <label className="block text-xs font-bold uppercase text-white/80">Accent Color (Gold / Mustard)</label>
-              <p className="text-[11px] text-white/50">Used for badges, icons, highlights, and stars. Note: CTA buttons (Book Your Stay) have a fixed color and are not affected by this setting.</p>
+              <p className="text-[11px] text-white/50">Used for badges, icons, highlights, and stars. Note: CTA buttons (Plan Your Stay) have a fixed color and are not affected by this setting.</p>
               <div className="flex items-center gap-3">
                 <input
                   type="color"
@@ -412,6 +415,7 @@ export default function ThemeCustomizer({ theme, onChange, onReset }) {
           </div>
         </div>
       )}
+      </fieldset>
     </div>
   );
 }

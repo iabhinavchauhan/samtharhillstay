@@ -4,7 +4,7 @@ import { ResortContext } from '../context/ResortContext.js'
 import { apiFetch } from '../utils/api'
 import { formatPrice, applyDiscount } from '../utils/currency'
 import { resolveImage, responsiveUnsplashImage, responsiveUnsplashSrcSet } from '../utils/resolveImage'
-import { homestays as defaultHomestays } from '../data/resortData'
+import { defaultDestinations, defaultExperiences, homestays as defaultHomestays } from '../data/resortData'
 import { socialLinks } from '../data/siteContact'
 import HomestayImage from '../components/HomestayImage'
 import GalleryLightbox from '../components/GalleryLightbox'
@@ -87,7 +87,7 @@ export default function Home() {
   const contactSection = {
     visible: true,
     kicker: 'Start planning',
-    heading: 'Book Your Hill Stay',
+    heading: 'Plan Your Stay',
     description: 'Reserve directly with our local family hosts. We handle pickups, custom mountain meals, and scenic itineraries.',
     assistantKicker: 'Personal Care',
     assistantHeading: 'We are here to assist.',
@@ -100,7 +100,7 @@ export default function Home() {
     tagline: 'Three homestays · One slower way to travel',
     title: 'Find your quiet in the hills',
     subtitle: 'Settle into a village home in Kalimpong, then wander pine trails, wake to valley views and take the road towards the Silk Route.',
-    primaryButtonText: 'Book Your Stay',
+    primaryButtonText: 'Plan Your Stay',
     primaryButtonLink: '#contact',
     secondaryButtonText: 'Explore Homestays',
     secondaryButtonLink: '#homestays',
@@ -167,26 +167,8 @@ export default function Home() {
       ]
     : reasonsData.items || []
 
-  const experiencesData = hp.experiences || {
-    visible: true,
-    heading: 'Curated Hill Experiences',
-    subheading: 'Moments to remember across forests, tea gardens, and mountain trails.',
-    items: [
-      { number: '01', title: 'Mountain mornings', desc: 'Take in the shifting clouds with a cup of tea and a view from the porch.', image: 'https://thepinegetaways.com/images/gallery/experiences-couple-sunrise.jpg', alt: 'Sunrise over the mountains' },
-      { number: '02', title: 'Nature escapes', desc: 'Find pine trails, waterfalls and quiet village walks close to your stay.', image: 'https://thepinegetaways.com/images/gallery/views-changey-falls.jpg', alt: 'Changey Falls among the hills' },
-      { number: '03', title: 'Scenic photography', desc: 'Catch prayer flags, terraced hills and changing light across the mountains.', image: 'https://thepinegetaways.com/images/gallery/views-kanchenjunga.jpg', alt: 'Kanchenjunga mountain view' },
-      { number: '04', title: 'Local food', desc: 'Share fresh, home-cooked meals shaped by the ingredients and recipes of the hills.', image: 'https://thepinegetaways.com/images/gallery/food-generous-spread.jpg', alt: 'A spread of home-cooked food' },
-    ]
-  }
+  const experiencesData = { ...defaultExperiences, ...(hp.experiences || {}) }
 
-  const defaultDestinations = {
-    visible: true,
-    items: [
-      { name: 'Darjeeling', desc: 'Tea country, heritage streets and Himalayan panoramas make this a rewarding day out.', image: 'https://thepinegetaways.com/images/destinations/darjeeling.jpg', tags: ['Tea gardens', 'Himalayan views', 'Heritage'] },
-      { name: 'Sikkim', desc: 'Travel towards monasteries, high mountain scenery and a distinct local culture.', image: 'https://thepinegetaways.com/images/destinations/sikkim.jpg', tags: ['Monasteries', 'Local culture', 'Mountain roads'] },
-      { name: 'Silk Route', desc: 'Follow a historic mountain road through cloud-level villages and expansive views.', image: 'https://thepinegetaways.com/images/destinations/silk-route.jpg', tags: ['Scenic drives', 'Adventure', 'Nature'] },
-    ]
-  }
   const destinationsData = { ...defaultDestinations, ...(hp.destinations || {}) }
 
   const defaultClusters = {
@@ -468,7 +450,7 @@ export default function Home() {
                   href="/#contact"
                   className="hero-primary-button whitespace-nowrap rounded-full bg-[#D8B85E] px-4 py-3 text-[11px] font-bold text-[#16281e] transition hover:bg-[#c9a94f] shadow-lg sm:px-6 sm:text-xs"
                 >
-                  {hero.primaryButtonText || 'Book Your Stay'} <span aria-hidden="true">→</span>
+                  {hero.primaryButtonText || 'Plan Your Stay'} <span aria-hidden="true">→</span>
                 </a>
                 <a
                   href={hero.secondaryButtonLink || '#homestays'}
@@ -568,7 +550,7 @@ export default function Home() {
                       href={`/homestays/${stay.slug || 'samthar-hill-stay'}`}
                       className="rounded-full bg-[#10281e] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1f4233]"
                     >
-                      View Details & Rooms
+                      View Details, Rooms & Pay
                     </a>
                     <button
                       type="button"
@@ -582,7 +564,7 @@ export default function Home() {
                       onClick={() => setPreferredStay(stay.name)}
                       className="rounded-full bg-[#caa34b] px-4 py-2 text-xs font-bold text-[#10281e] transition hover:bg-[#d8b85e]"
                     >
-                      Book This Stay
+                      Plan This Stay
                     </a>
                   </div>
                 </div>
@@ -667,8 +649,8 @@ export default function Home() {
           {occasionTheme !== 'default' && <div className="explore-decoration" aria-hidden="true" />}
           <div className="home-shell explore-content">
             <div className="mb-8 max-w-2xl">
-              <p className="section-kicker">Day trips & surrounding trails</p>
-              <h2 className="section-title mt-3">Excursions and Mountain Drives</h2>
+              <p className="section-kicker">{destinationsData.sectionKicker || 'Day trips & surrounding trails'}</p>
+              <h2 className="section-title mt-3">{destinationsData.sectionHeading || 'Excursions and Mountain Drives'}</h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
               {(destinationsData.items || []).map((dest, idx) => (
@@ -852,30 +834,31 @@ export default function Home() {
               <p className="section-kicker">{galleryData.subheading || 'A glimpse of hill life'}</p>
               <h2 className="section-title mt-2">{galleryData.heading || 'Moments from the Hills'}</h2>
             </div>
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
               {(galleryData.items || []).map((item, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setActiveStayImage({ name: item.title, image: item.image })}
-                  className="group flex min-h-56 w-full flex-col items-center gap-4 rounded-[28px] border border-[#e5dfd1] bg-[#fffdf8] p-5 text-center shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:gap-6 sm:p-7 sm:text-left"
+                  className="group relative flex min-h-[280px] w-full flex-col overflow-hidden rounded-[28px] border border-[#e5dfd1] bg-[#10281e] p-5 text-left shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md sm:p-6"
                 >
-                    <img
-                      src={resolveImage(item.image, item.title || item.id)}
-                      alt={item.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-20 w-20 shrink-0 rounded-full border-[4px] border-[#c5a453] object-cover shadow-md transition duration-300 group-hover:scale-105 sm:h-28 sm:w-28"
+                  <img
+                    src={resolveImage(item.image, item.title || item.id)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
-                  <div className="min-w-0">
-                    <span className="mx-auto mb-4 grid h-11 w-11 place-items-center rounded-full border border-[#153226] bg-[#153226] text-xs font-bold tracking-wide text-white sm:mx-0">
+                  <span className="absolute inset-0 bg-gradient-to-b from-[#10281e]/55 via-[#10281e]/25 to-[#10281e]/85" />
+                  <span className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/60 bg-[#10281e]/45 text-xs font-bold tracking-wide text-white backdrop-blur-sm">
                       {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <h3 className="display-font text-xl font-semibold leading-tight text-[#173528] sm:text-2xl">{item.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-[#73766d]">
-                      {item.description || (item.type ? `${item.type} moments from our hillside stays.` : 'A glimpse of life in the hills.')}
-                    </p>
+                  </span>
+                  <div className="relative z-10 flex flex-1 items-center justify-center py-6 text-center">
+                    <h3 className="display-font text-2xl font-semibold leading-tight text-white drop-shadow-md sm:text-3xl">{item.title}</h3>
                   </div>
+                  <p className="relative z-10 mt-auto text-center text-sm leading-6 text-white/90 drop-shadow-sm">
+                    {item.description || (item.type ? `${item.type} moments from our hillside stays.` : 'A glimpse of life in the hills.')}
+                  </p>
                 </button>
               ))}
             </div>

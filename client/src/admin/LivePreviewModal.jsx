@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Monitor, Tablet, Smartphone, X, RefreshCw } from 'lucide-react';
 
-export default function LivePreviewModal({ isOpen, onClose, onPublish }) {
+export default function LivePreviewModal({ isOpen, onClose, onPublish, readOnly = false }) {
   const [device, setDevice] = useState(() => window.matchMedia('(max-width: 640px)').matches ? 'mobile' : 'desktop');
   const [key, setKey] = useState(1);
 
@@ -80,7 +80,9 @@ export default function LivePreviewModal({ isOpen, onClose, onPublish }) {
                 onPublish();
                 onClose();
               }}
-              className="px-4 py-2 bg-[#caa34b] hover:bg-[#d8b85e] text-[#10281e] text-xs font-bold rounded-xl transition shadow-md"
+              disabled={readOnly}
+              title={readOnly ? 'Viewer access is read-only' : undefined}
+              className="px-4 py-2 bg-[#caa34b] hover:bg-[#d8b85e] text-[#10281e] text-xs font-bold rounded-xl transition shadow-md disabled:cursor-not-allowed disabled:opacity-50"
             >
               Publish Now
             </button>
